@@ -1,18 +1,24 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import path from 'path'
-
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [
+    vue({
+      template: {
+        compilerOptions: {
+          isCustomElement: (tag) => ['md-linedivider'].includes(tag),
+        }
+      }
+    })
+  ],
+  base: './',
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src')
+      '@': path.resolve(__dirname, './src') // 设置路径别名
     }
   },
-  base: './',
-  server: {
-    port: 8080
-  }
-
+  // build: {
+  //   target: 'esnext' // 支持最新的 ES 特性
+  // }
 })
