@@ -1,0 +1,796 @@
+<template>
+    <div class="page">
+
+        <!-- 顶部区域 -->
+        <div class="header">
+            <!-- 挂绳图片 -->
+            <img class="top-icon" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/FormTopIcon.png" />
+            <div class="group">
+                <div class="group-title">社会组</div>
+                <div class="group-desc">广大摄影爱好者</div>
+            </div>
+        </div>
+
+        <div class="content">
+
+            <!-- 基础信息 -->
+            <div class="card">
+                <div class="card-title">基础信息</div>
+                <div class="form-item">
+                    <div class="label">真实姓名 <span>*</span></div>
+                    <input v-model="form.username" class="input" placeholder="作为获奖证书署名，请勿填写昵称">
+                </div>
+
+                <div class="form-item">
+                    <div class="label">联系电话 <span>*</span></div>
+                    <input v-model="form.phone" type="number" class="input" placeholder="用于接收获奖通知、证书对接信息">
+                </div>
+
+                <div class="form-item">
+                    <div class="label">
+                        所在地 <span>*</span>
+                        <span class="tip">（关联城市级赛事评选，请准确填写）</span>
+                    </div>
+
+                    <div :class="['select', form.areaName ? 'select1' : '']" @click="chooseRegion">
+                        <span>{{ form.areaName ? form.provinceName + '/' + form.cityName + '/' + form.areaName :
+                            '请选择所在地区'
+                            }}</span>
+                        <img class="arrow" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/FormDownArrow.png">
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- 补充信息 -->
+            <div class="card" v-if="pageId == 1">
+                <div class="card-title">补充信息</div>
+                <div class="form-item">
+                    <div class="label">工作单位/所属机构</div>
+                    <input v-model="form.schoolName" class="input" placeholder="选填，同步展示在获奖证书">
+                </div>
+
+            </div>
+
+            <!-- 专属信息 -->
+            <div class="card" v-if="pageId == 2">
+                <div class="card-title">专属信息</div>
+                <div class="form-item">
+                    <div class="label">学校<span>*</span></div>
+                    <input v-model="form.schoolName" class="input" placeholder="请输入学校名称">
+                </div>
+                <div class="form-item">
+                    <div class="label">监护人姓名<span>*</span></div>
+                    <input v-model="form.guardianName" class="input" placeholder="请填写法定监护人姓名">
+                </div>
+                <div class="form-item">
+                    <div class="label">监护人联系电话<span>*</span></div>
+                    <input v-model="form.guardianPhone" class="input" placeholder="用于未成年人获奖权益确认">
+                </div>
+
+            </div>
+
+
+            <!-- 参赛信息 -->
+            <div class="card">
+                <div class="card-title">参赛信息</div>
+                <div class="form-item">
+                    <div class="label">
+                        参赛单元 <span>*</span>
+                    </div>
+                    <div :class="['select', unitText ? 'select1' : '']" @click="chooseGroup">
+                        <span>{{ unitText ? unitText : '选择单元' }}</span>
+                        <img class="arrow" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/FormDownArrow.png">
+                    </div>
+                </div>
+
+                <div class="form-item">
+                    <div class="label">作品名称 <span>*</span></div>
+                    <input v-model="form.productName" maxlength="10" class="input" placeholder="限10字内，与上传作品内容对应">
+                </div>
+                <!-- 上传作品 -->
+                <div class="upload">
+                    <img class="upload-icon" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/upLoadIcon.png"
+                        @click="uploadWork" v-if="!form.productImage">
+                    <img class="upload-icon" :src="form.productImage" v-else>
+                    <div class="chongxinUp" v-if="form.productImage" @click="uploadWork">重新上传</div>
+                </div>
+
+            </div>
+            <!-- 协议 -->
+            <div class="agree">
+                <div class="agree-item" @click="agree1 = !agree1">
+                    <img class="agree-icon" :src="agree1 ? agreeIcon : nAgreeIcon">
+                    <div>本人已阅读并同意<span>版权协议</span></div>
+                </div>
+
+                <div class="agree-item" @click="agree2 = !agree2">
+                    <img class="agree-icon" :src="agree2 ? agreeIcon : nAgreeIcon">
+                    <div>本人已阅读并同意<span>免责声明</span></div>
+                </div>
+            </div>
+            <!-- 提交 -->
+            <button class="submit" @click="submitFn">
+                提交报名
+            </button>
+
+        </div>
+
+        <van-popup v-model:show="showRegion" :round="true" position="bottom"
+            :style="{ width: '100%', height: '60%', borderRadius: '32px 32px 0 0' }">
+            <div class="RegionView">
+                <!-- <van-area @cancel="showRegion = false" @confirm="RegionConfirm" v-model="RegionValue" title="标题"
+                    :area-list="RegionList" /> -->
+                <van-cascader v-model="cascaderValue" :field-names="fieldNames" title="请选择所在地区" :options="options"
+                    @close="showRegion = false" @change="onCascaderChange" @finish="onCascaderFinish" />
+            </div>
+        </van-popup>
+
+
+
+        <van-popup v-model:show="showUnit" :round="true" position="bottom"
+            :style="{ width: '100%', borderRadius: '32px 32px 0 0' }">
+            <div class="UnitView">
+                <div class="UnitViewTop">
+                    <div class="UnitViewTopItem"></div>
+                    <div class="UnitViewTopItem">选择单元</div>
+                    <div class="UnitViewTopItem" @click="showUnit = false">
+                        <img class="UnitViewTopItemClose"
+                            src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/PupopClose.png" alt="">
+                    </div>
+                </div>
+                <div class="UnitViewMin">
+                    <div class="UnitViewMinItem" v-for="(item, index) in unitList" :key="index"
+                        @click="radioUnitFn(index)">
+                        <div class="UnitViewMinItemLeft">
+                            {{ item.title }}
+                        </div>
+                        <img class="UnitViewMinItemRight"
+                            :src="index == unitIndex ? 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/radioActive.png' : 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/radioNIcon.png'"
+                            alt="">
+                    </div>
+                </div>
+                <div class="UnitViewBottom" @click="UnitConfirm">
+                    确认
+                </div>
+            </div>
+        </van-popup>
+    </div>
+</template>
+
+
+<script setup lang="ts">
+import { ref, onMounted } from "vue"
+import { useRouter, useRoute } from 'vue-router'
+import { Icon, showToast, closeToast, showLoadingToast } from 'vant';
+import { area, submit, upload } from "@/api/index";
+
+// import { areaList } from '@vant/area-data';
+
+const route = useRoute()
+
+
+const router = useRouter()
+let pageId = ref('')
+
+
+
+// 地区选择
+let showRegion = ref(false)
+
+let cascaderValue = ref('')
+
+const options = ref([
+
+]);
+const chooseRegion = () => {
+    console.log("选择地区")
+    showRegion.value = true
+}
+const getRegion = () => {
+    area({
+        parentId: parentId.value
+    }).then(res => {
+
+        if (parentId.value === 0) {
+            options.value = res.data.response.map(item => {
+                return {
+                    id: item.id,
+                    name: item.name,
+                    children: []
+                }
+            })
+        }
+        if (parentId.value !== 0 && tabIndexs.value === 0) {
+            let index = options.value.findIndex(item => item.id === parentId.value)
+            options.value[index].children = res.data.response.map(item => {
+                return {
+                    id: item.id,
+                    name: item.name,
+                    children: []
+                }
+            })
+        }
+        if (parentId.value !== 0 && tabIndexs.value === 1) {
+            let index1 = options.value.findIndex(item => item.id === provinceInfo.value.id)
+            let index2 = options.value[index1].children.findIndex(item => item.id === cityInfo.value.id)
+            console.log(options.value[index1].children[index2].children)
+            options.value[index1].children[index2].children = res.data.response.map(item => {
+                return {
+                    id: item.id,
+                    name: item.name
+                }
+            })
+        }
+
+
+        closeToast();
+
+        // console.log(options.value)
+    })
+}
+// 获取地区数据
+let tabIndexs = ref(0)
+let parentId = ref(0)
+const fieldNames = {
+    text: 'name',
+    value: 'id',
+    children: 'children',
+};
+let provinceInfo = ref({})
+let cityInfo = ref({})
+let areaInfo = ref({})
+const onCascaderChange = async ({ value, tabIndex, selectedOptions }) => {
+    showLoadingToast('加载中...')
+    if (parentId.value == 0) {
+        provinceInfo.value = selectedOptions[0]
+        parentId.value = value
+        tabIndexs.value = tabIndex
+        getRegion()
+
+
+    } else if (tabIndexs.value == 0) {
+        parentId.value = value
+        tabIndexs.value = tabIndex
+        cityInfo.value = selectedOptions[0].children.find(item => item.id == value)
+        getRegion()
+
+    } else {
+        parentId.value = value
+        tabIndexs.value = tabIndex
+        selectedOptions[0].children.forEach(item => {
+            if (item.children.length > 0) {
+                const res = item.children.find(itemw => itemw.id === value);
+                console.log(res)
+                if (res) {
+                    areaInfo.value = res
+                    closeToast();
+                    return false
+                }
+            }
+        })
+    }
+};
+const onCascaderFinish = ({ selectedOptions }) => {
+    console.log(selectedOptions)
+    form.value.provinceId = selectedOptions[0].id
+    form.value.provinceName = selectedOptions[0].name
+    form.value.cityId = selectedOptions[1].id
+    form.value.cityName = selectedOptions[1].name
+    form.value.areaId = selectedOptions[2].id
+    form.value.areaName = selectedOptions[2].name
+    showRegion.value = false;
+    // form.value.provinceId = selectedOptions.map((option) => option.code).join('/')
+    // if (filterIndex.value >= 0 && filterIndex.value < PXList.value.length) {
+    //     PXList.value[filterIndex.value].title = selectedOptions.map((option) => option.name).join('/')
+    // }
+};
+
+
+
+// 选择单元
+let showUnit = ref(false)
+const unitList = ref([])
+let unitIndex = ref(-1)
+let unitText = ref('')
+if (pageId.value == 1) {
+    let list = [{
+        id: 1,
+        title: '百鸟欢鸣',
+
+    },
+    {
+        id: 2,
+        title: '花开盛世',
+
+    },
+    {
+        id: 3,
+        title: '神奇物种',
+    },
+    ]
+    unitList.value = list
+} else if (pageId.value == 2) {
+    let list = [
+        {
+            id: 4,
+            title: '青少年眼中的美丽中国',
+        }
+    ]
+    unitList.value = list
+}
+
+const radioUnitFn = (index: number) => {
+    unitIndex.value = index
+}
+const UnitConfirm = () => {
+    showUnit.value = false
+    unitText.value = unitList.value[unitIndex.value].title
+    form.value.unit = unitList.value[unitIndex.value].id
+}
+const chooseGroup = () => {
+    console.log("选择单元")
+    showUnit.value = true
+}
+
+const uploadWork = () => {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = 'image/*' // 只选图片，要所有文件删掉这行
+    // 2. 选择文件后触发
+    input.onchange = (e) => {
+        console.log('选择文件后触发', e)
+        const file = e.target.files[0]
+        if (!file) return
+        console.log('选中的文件：', file)
+        const formData = new FormData()
+        formData.append('file', file)
+        // ✅ 在这里写上传逻辑（axios / uni.uploadFile）
+        upload(formData).then(res => {
+            console.log('上传成功：', res)
+            form.value.productImage = res.data.response
+        })
+    }
+    // 3. 模拟点击，打开文件选择器
+    input.click()
+}
+
+const agreeIcon =
+    "https://dyanyapi.elecottech.com/h5_static_img/XXQG/agree.png"
+
+const nAgreeIcon =
+    "https://dyanyapi.elecottech.com/h5_static_img/XXQG/NAgree.png"
+
+const agree1 = ref(false)
+const agree2 = ref(false)
+
+let form = ref({
+    userId: '',
+    username: "",
+    phone: "",
+    provinceId: '',
+    provinceName: '',
+    cityId: '',
+    cityName: '',
+    areaId: '',
+    areaName: '',
+    schoolName: "",
+
+    // 学生组
+    guardianName: "",
+    guardianPhone: "",
+
+    type: '',
+    unit: "",
+    productName: "",
+    productImage: ""
+})
+
+
+
+const submitFn = () => {
+    form.value.userId = localStorage.getItem('XXQGSYDS_2026318_userId')
+    form.value.type = pageId.value
+    if (form.value.username == '') {
+        showToast('请填写用户名')
+        return false
+    }
+    if (form.value.phone == '') {
+        showToast('请填写用户手机号')
+        return false
+    }
+    if (form.value.areaName == '') {
+        showToast('请选择所在地')
+        return false
+    }
+    if (pageId.value == 2) {
+        if (form.value.schoolName == '') {
+            showToast('请填写学校名称')
+            return false
+        }
+        if (form.value.guardianName == '') {
+            showToast('请填写监护人姓名')
+            return false
+        }
+        if (form.value.guardianPhone == '') {
+            showToast('请填写监护人电话')
+            return false
+        }
+    }
+    if (form.value.unit == '') {
+        showToast('请选择单元')
+        return false
+    }
+    if (form.value.productName == '') {
+        showToast('请填写作品名称')
+        return false
+    }
+    if (form.value.productImage == '') {
+        showToast('请上传作品')
+        return false
+    }
+
+    if (!agree1.value) {
+        showToast('请阅读并同意 版权协议')
+        return false
+    }
+    if (!agree2.value) {
+        showToast('请阅读并同意 免责说明')
+        return false
+    }
+    submit(form.value).then(res => {
+        console.log(res)
+        router.push('/submission')
+    })
+}
+
+
+onMounted(() => {
+    getRegion()
+    if (route.query.pageData) {
+        const pageData = JSON.parse(decodeURIComponent(route.query.pageData))
+        pageId.value = pageData.type
+        form.value = pageData
+    } else {
+        pageId.value = route.query.id
+    }
+})
+</script>
+
+
+<style scoped>
+.page {
+    width: 100%;
+    min-height: 100vh;
+    margin: auto;
+    padding-bottom: 50px;
+    box-sizing: border-box;
+    background: #f3f5f7;
+    background: linear-gradient(180deg, #C5FFF4 0%, #F7FAFF 14.65%);
+}
+
+/* 头部 */
+.header {
+    position: relative;
+    height: 260px;
+    padding: 32px 32px 0 32px;
+    box-sizing: border-box;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.back {
+    position: absolute;
+    left: 0;
+    font-size: 40px;
+}
+
+.title {
+    font-size: 32px;
+    font-weight: 600;
+}
+
+.top-icon {
+    position: absolute;
+    right: 40px;
+    top: 40px;
+    width: 150px;
+}
+
+/* 组 */
+.group {
+    margin-top: 60px;
+}
+
+.group-title {
+    font-family: PingFang SC, PingFang SC;
+    font-weight: 600;
+    font-size: 52px;
+    color: #131A17;
+}
+
+.group-desc {
+    margin-top: 10px;
+    font-family: PingFang SC, PingFang SC;
+    font-weight: 400;
+    font-size: 28px;
+    color: #5E6662;
+}
+
+/* 内容 */
+.content {
+    padding: 30px;
+}
+
+.card:first-child {
+    margin-top: -50px;
+}
+
+/* 卡片 */
+.card {
+    background: #fff;
+    border-radius: 24px;
+    padding: 30px;
+    margin-bottom: 26px;
+    position: relative;
+    z-index: 9;
+}
+
+.card-title {
+    font-family: PingFang SC, PingFang SC;
+    font-weight: 600;
+    font-size: 32px;
+    color: #131A17;
+    margin-bottom: 24px;
+}
+
+/* 表单 */
+.form-item {
+    margin-bottom: 24px;
+}
+
+.label {
+    font-family: PingFang SC, PingFang SC;
+    font-weight: 400;
+    font-size: 28px;
+    color: #131A17;
+    margin-top: 24px;
+}
+
+.label span {
+    color: #ff4d4f;
+}
+
+.tip {
+    color: #999;
+    font-size: 22px;
+}
+
+input::placeholder {
+    color: #5E6662;
+}
+
+/* 输入框 */
+.input {
+    font-family: PingFang SC, PingFang SC;
+    font-weight: 400;
+    font-size: 28px;
+    width: 622px;
+    height: 80px;
+    border-radius: 24px 24px 24px 24px;
+    border: 2px solid #EEEEEE;
+    padding: 0 24px;
+    box-sizing: border-box;
+    color: #000;
+    outline: none;
+    margin-top: 16px;
+}
+
+/* 选择 */
+.select {
+    width: 100%;
+    height: 80px;
+    border-radius: 24px 24px 24px 24px;
+    border: 2px solid #EEEEEE;
+    padding: 0 20px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: PingFang SC, PingFang SC;
+    font-weight: 400;
+    font-size: 28px;
+    margin-top: 16px;
+    color: #5E6662;
+}
+
+.select1 {
+    color: #000 !important;
+}
+
+.arrow {
+    width: 28px;
+}
+
+/* 上传 */
+.upload {
+    width: 622px;
+    height: 280px;
+    border-radius: 20px 20px 20px 20px;
+    overflow: hidden;
+    position: relative;
+}
+
+.chongxinUp {
+    width: 622px;
+    height: 72px;
+    line-height: 72px;
+    background: rgba(0, 0, 0, .6);
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 9;
+    font-family: PingFang SC, PingFang SC;
+    font-weight: 500;
+    font-size: 28px;
+    color: #FFFFFF;
+    text-align: center;
+}
+
+.upload-icon {
+    width: 622px;
+    height: 280px;
+    object-fit: cover;
+}
+
+.upload-text {
+    margin-top: 20px;
+    font-size: 28px;
+}
+
+.upload-tip {
+    margin-top: 10px;
+    color: #999;
+    font-size: 22px;
+}
+
+/* 协议 */
+.agree {
+    margin-top: 32px;
+}
+
+.agree-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    font-family: PingFang SC, PingFang SC;
+    font-weight: 400;
+    font-size: 28px;
+    color: #5E6662;
+}
+
+.agree-item div span {
+    color: #131A17;
+}
+
+.agree-icon {
+    width: 32px;
+    height: 32px;
+    margin-right: 16px;
+}
+
+/* 提交 */
+.submit {
+    width: 100%;
+    height: 96px;
+    border: none;
+    border-radius: 60px;
+    background: #131A17;
+    color: #9DF850;
+    margin-top: 52px;
+    font-family: PingFang SC, PingFang SC;
+    font-weight: 500;
+    font-size: 32px;
+    color: #9DF850;
+}
+
+
+
+
+.UnitView {
+    width: 100%;
+    padding: 76px 32px;
+    box-sizing: border-box;
+}
+
+.UnitViewTop {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.UnitViewTopItemClose {
+    width: 44px;
+    height: 44px;
+}
+
+.UnitViewTopItem {
+    font-family: PingFang SC, PingFang SC;
+    font-weight: 600;
+    font-size: 32px;
+    color: #131A17;
+    text-align: center;
+}
+
+.UnitViewMin {
+    width: 100%;
+    margin-top: 54px;
+}
+
+.UnitViewMinItem:first-child {
+    margin-top: 0px;
+}
+
+.UnitViewMinItem {
+    width: 100%;
+    height: 92px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    box-sizing: border-box;
+    background: #F9FAFB;
+    border-radius: 28px 28px 28px 28px;
+    border: 2px solid #E5E7EB;
+    margin-top: 24px;
+}
+
+.UnitViewMinItemLeft {
+    font-family: PingFang SC, PingFang SC;
+    font-weight: 500;
+    font-size: 32px;
+    color: #131A17;
+    display: flex;
+    align-items: center;
+}
+
+.UnitViewMinItemRight {
+    width: 40px;
+    height: 40px;
+}
+
+.UnitViewBottom {
+    width: 100%;
+    height: 96px;
+    background: #131A17;
+    border-radius: 64px 64px 64px 64px;
+    margin-top: 48px;
+    text-align: center;
+    line-height: 96px;
+    font-family: PingFang SC, PingFang SC;
+    font-weight: 500;
+    font-size: 32px;
+    color: #9DF850;
+}
+
+.RegionView {
+    padding-top: 30px;
+    box-sizing: border-box;
+}
+
+.UnitViewMinItemLeftIcon {
+    width: 48px;
+    height: 48px;
+    display: block;
+    margin-right: 10px;
+}
+</style>
