@@ -461,7 +461,7 @@ const submitFn = () => {
         form.value.unit = '青少年眼中的美丽中国'
     }
 
-
+    console.log('form.value.id', form.value.id)
     if (form.value.id) {
         edit(form.value).then(res => {
             console.log(res)
