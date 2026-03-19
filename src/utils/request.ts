@@ -5,7 +5,7 @@ const baseURL = "https://act.yqsvip.com/dzp/dyzmttd/";
 
 
 const instance = axios.create({
-  timeout: 10000,
+  timeout: 100000,
   baseURL: baseURL,
 });
 

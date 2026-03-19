@@ -169,10 +169,10 @@
 
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue"
+import { ref, onMounted, onActivated } from "vue"
 import { useRouter, useRoute } from 'vue-router'
 import { Icon, showToast, closeToast, showLoadingToast } from 'vant';
-import { area, submit, upload } from "@/api/index";
+import { area, submit, upload, userInfo } from "@/api/index";
 
 // import { areaList } from '@vant/area-data';
 
@@ -363,6 +363,19 @@ const nAgreeIcon =
 const agree1 = ref(false)
 const agree2 = ref(false)
 
+// 获取用户信息
+let userInfoData = ref({})
+const getUserInfo = () => {
+    userInfo({
+        userId: localStorage.getItem('XXQGSYDS_2026318_userId')
+    }).then(res => {
+        console.log(res)
+        userInfoData.value = res.data.response
+    })
+}
+
+
+
 let form = ref({
     userId: '',
     username: "",
@@ -388,6 +401,10 @@ let form = ref({
 
 
 const submitFn = () => {
+    if (userInfoData.value.isProduct) {
+        showToast('您已提交作品，请勿重复提交')
+        return
+    }
     form.value.userId = localStorage.getItem('XXQGSYDS_2026318_userId')
     form.value.type = pageId.value
     if (form.value.username == '') {
@@ -481,7 +498,12 @@ const setUnit = () => {
     }
     unitList.value = list
 }
-
+onActivated(() => {
+    let userId = localStorage.getItem('XXQGSYDS_2026318_userId')
+    if (userId) {
+        getUserInfo()
+    }
+})
 onMounted(() => {
     getRegion()
     if (route.query.pageData) {
@@ -493,7 +515,6 @@ onMounted(() => {
     }
 
     setUnit()
-    console.log(unitList.value)
 })
 </script>
 

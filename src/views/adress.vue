@@ -227,7 +227,6 @@ const chooseArea = (str) => {
 
 }
 const confirmYes = () => {
-
     getuseraddress(form.value).then(res => {
         console.log(res)
         router.replace({

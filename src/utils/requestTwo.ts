@@ -5,7 +5,7 @@ import { Icon, showToast, closeToast, showLoadingToast } from 'vant';
 const baseURL = "https://dt.yqsvip.com/dydtb/dtx/dtcomh5/";
 
 const instance = axios.create({
-  timeout: 10000,
+  timeout: 100000,
   baseURL: baseURL,
 });
 
