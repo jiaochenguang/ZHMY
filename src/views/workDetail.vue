@@ -53,7 +53,7 @@
 <script setup lang="ts">
 import { ref, reactive, watch, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { vote, productDetail, userInfo } from "@/api/index";
+import { vote, productDetail, userInfo, login } from "@/api/index";
 import { useStore } from '@/stores/index'
 const storeF = useStore()
 import { showToast } from 'vant';
@@ -69,7 +69,7 @@ let showShare = ref(false)
 let userInfoData = ref({})
 const getUserInfo = () => {
     userInfo({
-        userId: localStorage.getItem('XXQGSYDS_2026318_userId')
+        userId: userId.value
     }).then(res => {
         console.log(res)
         userInfoData.value = res.data.response
@@ -83,7 +83,7 @@ let productDetailinfo = ref('')
 const getDetail = () => {
     productDetail({
         productId: route.query.id,
-        userId: localStorage.getItem('XXQGSYDS_2026318_userId')
+        userId: userId.value
     }).then(res => {
         console.log(res)
         productDetailinfo.value = res.data.response
@@ -100,7 +100,7 @@ const showLike = () => {
     } else {
         vote({
             productId: route.query.id,
-            userId: localStorage.getItem('XXQGSYDS_2026318_userId')
+            userId: userId.value
         }).then(res => {
             productDetailinfo.value.isVote = true
             showSuccess.value = true
@@ -109,10 +109,26 @@ const showLike = () => {
     }
 }
 
-onMounted(() => {
-    getDetail()
-    getUserInfo()
+// 登录
+let userId = ref('')
+const loginFn = () => {
+    login().then(res => {
+        localStorage.setItem('XXQGSYDS_2026318_userId', res.data.response)
+        userId.value = res.data.response
+        getDetail()
+        getUserInfo()
+    })
+}
 
+
+onMounted(() => {
+    userId.value = localStorage.getItem('XXQGSYDS_2026318_userId')
+    if (userId.value) {
+        getDetail()
+        getUserInfo()
+    } else {
+        loginFn()
+    }
 })
 
 </script>
