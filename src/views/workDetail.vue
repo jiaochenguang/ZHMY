@@ -57,6 +57,8 @@
 import { ref, reactive, watch, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { vote, productDetail, userInfo } from "@/api/index";
+import { useStore } from '@/stores/index'
+const storeF = useStore()
 import { showToast } from 'vant';
 // import { showToast } from 'vant';
 const router = useRouter()
@@ -105,6 +107,7 @@ const showLike = () => {
         }).then(res => {
             productDetailinfo.value.isVote = true
             showSuccess.value = true
+            storeF.updateLikeStatus(route.query.id)
         })
     }
 }

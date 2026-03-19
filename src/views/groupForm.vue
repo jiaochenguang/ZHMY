@@ -4,10 +4,11 @@
         <!-- 顶部区域 -->
         <div class="header">
             <!-- 挂绳图片 -->
-            <img class="top-icon" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/FormTopIcon.png" />
+            <img class="top-icon"
+                :src="pageId == 1 ? 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/FormTopIcon.png' : 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/FormTopIcon1.png'" />
             <div class="group">
-                <div class="group-title">社会组</div>
-                <div class="group-desc">广大摄影爱好者</div>
+                <div class="group-title">{{ pageId == 1 ? '社会组' : '青少年组' }}</div>
+                <div class="group-desc">{{ pageId == 1 ? '社会组' : '2008年4月（包含4月）之后出生的青少年' }}</div>
             </div>
         </div>
 
@@ -35,7 +36,7 @@
                     <div :class="['select', form.areaName ? 'select1' : '']" @click="chooseRegion">
                         <span>{{ form.areaName ? form.provinceName + '/' + form.cityName + '/' + form.areaName :
                             '请选择所在地区'
-                            }}</span>
+                        }}</span>
                         <img class="arrow" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/FormDownArrow.png">
                     </div>
                 </div>
@@ -66,7 +67,7 @@
                 </div>
                 <div class="form-item">
                     <div class="label">监护人联系电话<span>*</span></div>
-                    <input v-model="form.guardianPhone" class="input" placeholder="用于未成年人获奖权益确认">
+                    <input type="number" v-model="form.guardianPhone" class="input" placeholder="用于未成年人获奖权益确认">
                 </div>
 
             </div>
@@ -75,12 +76,22 @@
             <!-- 参赛信息 -->
             <div class="card">
                 <div class="card-title">参赛信息</div>
-                <div class="form-item">
+                <div class="form-item" v-if="pageId == 1">
                     <div class="label">
                         参赛单元 <span>*</span>
                     </div>
                     <div :class="['select', unitText ? 'select1' : '']" @click="chooseGroup">
                         <span>{{ unitText ? unitText : '选择单元' }}</span>
+                        <img class="arrow" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/FormDownArrow.png">
+                    </div>
+                </div>
+                <div class="form-item" v-if="pageId == 2">
+                    <div class="label">
+                        参赛单元 <span>*</span>
+                    </div>
+                    <div :class="['select', unitText ? 'select1' : '']" style="background: #F4F4F4;">
+                        <!-- <span>{{ unitText ? unitText : '选择单元' }}</span> -->
+                        <input value="青少年眼中的美丽中国" disabled placeholder="用于未成年人获奖权益确认">
                         <img class="arrow" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/FormDownArrow.png">
                     </div>
                 </div>
@@ -102,12 +113,12 @@
             <div class="agree">
                 <div class="agree-item" @click="agree1 = !agree1">
                     <img class="agree-icon" :src="agree1 ? agreeIcon : nAgreeIcon">
-                    <div>本人已阅读并同意<span>版权协议</span></div>
+                    <div>本人已阅读并同意<span @click="BQXY">版权协议</span></div>
                 </div>
 
                 <div class="agree-item" @click="agree2 = !agree2">
                     <img class="agree-icon" :src="agree2 ? agreeIcon : nAgreeIcon">
-                    <div>本人已阅读并同意<span>免责声明</span></div>
+                    <div>本人已阅读并同意<span @click="MZSM">免责声明</span></div>
                 </div>
             </div>
             <!-- 提交 -->
@@ -174,6 +185,12 @@ const route = useRoute()
 const router = useRouter()
 let pageId = ref('')
 
+const BQXY = () => {
+    router.push('/copyright')
+}
+const MZSM = () => {
+    router.push('/disclaimer')
+}
 
 
 // 地区选择
@@ -294,32 +311,9 @@ let showUnit = ref(false)
 const unitList = ref([])
 let unitIndex = ref(-1)
 let unitText = ref('')
-if (pageId.value == 1) {
-    let list = [{
-        id: 1,
-        title: '百鸟欢鸣',
 
-    },
-    {
-        id: 2,
-        title: '花开盛世',
 
-    },
-    {
-        id: 3,
-        title: '神奇物种',
-    },
-    ]
-    unitList.value = list
-} else if (pageId.value == 2) {
-    let list = [
-        {
-            id: 4,
-            title: '青少年眼中的美丽中国',
-        }
-    ]
-    unitList.value = list
-}
+
 
 const radioUnitFn = (index: number) => {
     unitIndex.value = index
@@ -418,10 +412,13 @@ const submitFn = () => {
             return false
         }
     }
-    if (form.value.unit == '') {
-        showToast('请选择单元')
-        return false
+    if (pageId.value == 1) {
+        if (form.value.unit == '') {
+            showToast('请选择单元')
+            return false
+        }
     }
+
     if (form.value.productName == '') {
         showToast('请填写作品名称')
         return false
@@ -439,12 +436,45 @@ const submitFn = () => {
         showToast('请阅读并同意 免责说明')
         return false
     }
+    if (pageId.value == 2) {
+        form.value.unit = 4
+    }
     submit(form.value).then(res => {
         console.log(res)
         router.push('/submission')
     })
 }
 
+
+const setUnit = () => {
+    let list
+    if (pageId.value == 1) {
+        list = [{
+            id: 1,
+            title: '百鸟欢鸣',
+
+        },
+        {
+            id: 2,
+            title: '花开盛世',
+
+        },
+        {
+            id: 3,
+            title: '神奇物种',
+        },
+        ]
+
+    } else if (pageId.value == 2) {
+        list = [
+            {
+                id: 4,
+                title: '青少年眼中的美丽中国',
+            }
+        ]
+    }
+    unitList.value = list
+}
 
 onMounted(() => {
     getRegion()
@@ -455,6 +485,9 @@ onMounted(() => {
     } else {
         pageId.value = route.query.id
     }
+
+    setUnit()
+    console.log(unitList.value)
 })
 </script>
 
@@ -473,7 +506,7 @@ onMounted(() => {
 /* 头部 */
 .header {
     position: relative;
-    height: 260px;
+    height: 300px;
     padding: 32px 32px 0 32px;
     box-sizing: border-box;
 }
@@ -500,7 +533,8 @@ onMounted(() => {
     position: absolute;
     right: 40px;
     top: 40px;
-    width: 150px;
+    width: 180px;
+    height: 307px;
 }
 
 /* 组 */
@@ -519,7 +553,7 @@ onMounted(() => {
     margin-top: 10px;
     font-family: PingFang SC, PingFang SC;
     font-weight: 400;
-    font-size: 28px;
+    font-size: 24px;
     color: #5E6662;
 }
 
@@ -792,5 +826,13 @@ input::placeholder {
     height: 48px;
     display: block;
     margin-right: 10px;
+}
+
+input {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    outline: 0;
 }
 </style>

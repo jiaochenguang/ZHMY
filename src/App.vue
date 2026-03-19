@@ -1,6 +1,16 @@
 <template>
   <div>
-    <router-view />
+
+    <!-- <router-view /> -->
+    <router-view v-slot="{ Component }">
+      <keep-alive>
+        <component :is="Component" v-if="$route.meta.KeepAlive">
+        </component>
+      </keep-alive>
+      <component :is="Component" v-if="!$route.meta.KeepAlive">
+      </component>
+    </router-view>
+
     <div class="fdy" v-if="is_show" @touchmove.prevent>
       <div class="fdy_yy"></div>
       <div class="fdy_content">

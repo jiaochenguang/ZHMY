@@ -5,7 +5,10 @@
         </div>
         <div class="HomePageContent">
             <div class="HomePageContentItem HomePageContentItemT1" @click="ViewCertificate">
-                <div class="HomePageContentItemBtn HomePageContentItemBtnT1">查看证书</div>
+                <div
+                    :class="['HomePageContentItemBtn HomePageContentItemBtnT1', !userInfoData.certUrl ? 'zhihui' : '']">
+                    查看证书
+                </div>
             </div>
             <!-- <div class="HomePageContentItem HomePageContentItemT2" @click="ViewCertificate">
                 <div class="HomePageContentItemBtn HomePageContentItemBtnT2">查看证书</div>
@@ -21,7 +24,8 @@
                     <div class="paixu">
                         <div class="paixuItme" v-for="(item, index) in PXList" :key="item.id"
                             @click="filterFn(item, index)">
-                            {{ item.id == 0 ? (sortIndex == 1 ? '升序' : '降序') : item.title }}
+                            <!-- {{ item.id == 0 ? (sortIndex == 1 ? '升序' : '降序') : item.title }} -->
+                            {{ item.title }}
                             <img class="paixuItmeArrow"
                                 :src="sortIndex == 1 ? 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/SxArrow.png' : 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/JxArrow.png'"
                                 alt="" v-if="item.id == 0">
@@ -30,7 +34,12 @@
                                 v-if="item.id != 0">
                         </div>
                     </div>
-                    <div class="paixuViewZPNum">共{{ productList.length }}个作品</div>
+                    <div class="workNum">
+                        <div class="paixuViewZPNum">共{{ productList.length }}个作品</div>
+                        <div class="workNumChongzhi" @click="zhongzhiFn">重置筛选</div>
+                    </div>
+
+
                 </div>
             </div>
             <div class="listView">
@@ -129,9 +138,11 @@
 </template>
 <script setup lang="ts">
 import { area, login, product, userInfo } from "@/api/index";
-import { ref, reactive, toRef, onMounted, watch } from 'vue'
+import { storeToRefs } from 'pinia'
+import { ref, reactive, toRef, onMounted, watch, onActivated } from 'vue'
 import { Icon, showToast, closeToast, showLoadingToast } from 'vant';
-// import { areaList } from '@vant/area-data';
+import { useStore } from '@/stores/index'
+const storeF = useStore()
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
@@ -146,6 +157,15 @@ onMounted(() => {
     }
 
 })
+onActivated(() => {
+    const index = productList.value.findIndex(item => item.id == storeF.$state.isVoteId)
+    if (index >= 0) {
+        if (productList.value[index]) {
+            productList.value[index].voteCount = parseInt(productList.value[index].voteCount) + 1
+            storeF.updateLikeStatus('')
+        }
+    }
+})
 
 // 登录
 let userId = ref('')
@@ -153,6 +173,10 @@ const loginFn = () => {
     login().then(res => {
         console.log(res)
         localStorage.setItem('XXQGSYDS_2026318_userId', res.data.response)
+        userId.value = res.data.response
+        getProduct()
+        getRegion()
+        getUserInfo()
     })
 }
 
@@ -331,7 +355,7 @@ let showGroup = ref(false)
 let groupIndex = ref(-1)
 let UnitIndex = ref(-1)
 let filterIndex = ref(-1)
-let sortIndex = ref(1)
+let sortIndex = ref(2)
 let tabIndexs = ref(0)
 // 确定地区数据
 const onCascaderChange = async ({ value, tabIndex, selectedOptions }) => {
@@ -388,6 +412,18 @@ const groupList = ref([
         title: '学生组'
     }
 ])
+const zhongzhiFn = () => {
+    sortIndex.value = 2
+    provinceInfo.value = ''
+    cityInfo.value = ''
+    areaInfo.value = ''
+    UnitIndex.value = -1
+    groupIndex.value = -1
+    productList.value = []
+    pageNum.value = 1
+    getProduct()
+}
+
 // 筛选
 const filterFn = (item: any, index: number) => {
     filterIndex.value = index
@@ -429,6 +465,7 @@ const radioGroupFn = (index: number) => {
 const UnitConfirm = () => {
     if (UnitIndex.value == -1) return showToast('请选择单元')
     UnitValue.value = unitList.value[UnitIndex.value].title
+    PXList.value[filterIndex.value].title = unitList.value[UnitIndex.value].title
     console.log(UnitValue.value)
     showUnit.value = false
     productList.value = []
@@ -605,7 +642,7 @@ const scrollfun = (e: any) => {
     color: #000;
     border: 0;
     outline: none;
-
+    background: transparent;
 }
 
 .searchBtn {
@@ -652,12 +689,32 @@ const scrollfun = (e: any) => {
     height: 28px;
 }
 
+.workNum {
+    width: 100%;
+    margin-top: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
 .paixuViewZPNum {
     font-family: PingFang SC, PingFang SC;
     font-weight: 400;
     font-size: 24px;
     color: #5E6662;
-    margin-top: 32px;
+}
+
+.workNumChongzhi {
+    width: 124px;
+    height: 48px;
+    background: #DEF5FF;
+    border-radius: 16px 16px 16px 16px;
+    text-align: center;
+    line-height: 48px;
+    font-family: PingFang SC, PingFang SC;
+    font-weight: 400;
+    font-size: 24px;
+    color: #5E6662;
 }
 
 .listView {
@@ -872,5 +929,9 @@ const scrollfun = (e: any) => {
     align-items: center;
     justify-content: center;
     margin-top: 30px;
+}
+
+.zhihui {
+    opacity: .6;
 }
 </style>

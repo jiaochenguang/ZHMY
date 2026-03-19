@@ -3,11 +3,14 @@ export const useStore = defineStore("store", {
     state: () => {
         return {
             count: 0,
+            isVoteId: ''
         };
     },
     actions: {
-        increment() {
-            this.count++;
-        },
+        updateLikeStatus(id: string) {
+            console.log(id);
+            this.isVoteId = id;
+        }
     },
+
 });
