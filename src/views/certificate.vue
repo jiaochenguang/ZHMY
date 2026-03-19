@@ -19,7 +19,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { getorderdesc } from '../api/address'
+import { getorderpayindex } from '../api/address'
 
 const router = useRouter()
 const route = useRoute()
@@ -39,7 +39,7 @@ let certificateUrl = ref('')
 // ])
 
 const goAdress = () => {
-    if (orderDesc.value.orderStatus == 3 || orderDesc.value.orderStatus == 4) {
+    if (orderDesc.value.orderStatus == 1) {
         router.push('/orderView')
     } else {
         router.push('/adress')
@@ -47,7 +47,7 @@ const goAdress = () => {
 }
 let orderDesc = ref('')
 const getorderdescFn = () => {
-    getorderdesc({
+    getorderpayindex({
         userid: localStorage.getItem('XXQGSYDS_2026318_userId'),
         goodsId: '58dac08d229411f18f087c8c0905d5aa',
     }).then(res => {

@@ -25,7 +25,8 @@
                         <div class="paixuItme" v-for="(item, index) in PXList" :key="item.id"
                             @click="filterFn(item, index)">
                             <!-- {{ item.id == 0 ? (sortIndex == 1 ? '升序' : '降序') : item.title }} -->
-                            {{ item.title }}
+                            <div class="paixuItmeText">{{ item.title }}</div>
+
                             <img class="paixuItmeArrow"
                                 :src="sortIndex == 1 ? 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/SxArrow.png' : 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/JxArrow.png'"
                                 alt="" v-if="item.id == 0">
@@ -48,9 +49,7 @@
                     <div class="listViewItemTop">
                         <img class="listViewItemTopImg" :src="item.productImage" alt="">
                         <div class="listViewItemNum">{{ item.id }}</div>
-                        <div class="listViewItemTopTitle">{{ item.unit == 1 ? '百鸟欢鸣' : item.unit == 2 ? '花开盛世' :
-                            item.unit ==
-                                3 ? '神奇物种' : '青少年眼中的美丽中国' }}</div>
+                        <div class="listViewItemTopTitle">{{ item.unit }}</div>
                     </div>
                     <div class="listViewItemBottom">
                         <div class="listViewItemTitle">
@@ -165,6 +164,10 @@ onActivated(() => {
             storeF.updateLikeStatus('')
         }
     }
+    userId.value = localStorage.getItem('XXQGSYDS_2026318_userId')
+    if (userId.value) {
+        getUserInfo()
+    }
 })
 
 // 登录
@@ -207,7 +210,7 @@ const getProduct = () => {
         pageNum: pageNum.value,
         pageSize: 10,
         name: TitleTheWork.value,
-        unit: UnitIndex.value == -1 ? '' : (UnitIndex.value + 1),
+        unit: UnitValue.value,
         type: groupIndex.value == -1 ? '' : (groupIndex.value + 1),
         sortType: sortIndex.value,
         provinceId: provinceInfo.value.id ? provinceInfo.value.id : '',
@@ -321,7 +324,7 @@ const ViewCertificate = () => {
 
         })
     } else {
-        showToast('作品暂无证书')
+        showToast('作品暂未满足条件')
     }
 
 
@@ -421,6 +424,9 @@ const zhongzhiFn = () => {
     groupIndex.value = -1
     productList.value = []
     pageNum.value = 1
+    PXList.value[1].title = '选择地区'
+    PXList.value[2].title = '选择单元'
+    PXList.value[3].title = '选择组别'
     getProduct()
 }
 
@@ -466,7 +472,6 @@ const UnitConfirm = () => {
     if (UnitIndex.value == -1) return showToast('请选择单元')
     UnitValue.value = unitList.value[UnitIndex.value].title
     PXList.value[filterIndex.value].title = unitList.value[UnitIndex.value].title
-    console.log(UnitValue.value)
     showUnit.value = false
     productList.value = []
     pageNum.value = 1
@@ -676,12 +681,22 @@ const scrollfun = (e: any) => {
 
 .paixuItme {
     height: 56px;
+    max-width: 260px;
     background: #FFFFFF;
     border-radius: 16px 16px 16px 16px;
     display: inline-flex;
     padding: 8px 16px;
     box-sizing: border-box;
     align-items: center;
+
+}
+
+.paixuItmeText {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .paixuItmeArrow {
@@ -779,6 +794,13 @@ const scrollfun = (e: any) => {
     left: 0;
     right: 0;
     text-align: center;
+    padding: 0 10px;
+    box-sizing: border-box;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .listViewItemBottom {
@@ -932,6 +954,8 @@ const scrollfun = (e: any) => {
 }
 
 .zhihui {
-    opacity: .6;
+    /* opacity: .6; */
+    background: #7ED3F6;
+    color: #56A6C8;
 }
 </style>

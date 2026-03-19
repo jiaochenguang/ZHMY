@@ -26,11 +26,29 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, watch } from 'vue'
+import { ref, reactive, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-// import { user, index, vote, cert } from "@/api/index";
+import { userInfo } from "@/api/index";
+import { showToast } from 'vant';
+
 // import { showToast } from 'vant';
+
+
+onMounted(() => {
+    getUserInfo()
+})
+
 const router = useRouter()
+// 获取用户信息
+let userInfoData = ref({})
+const getUserInfo = () => {
+    userInfo({
+        userId: localStorage.getItem('XXQGSYDS_2026318_userId')
+    }).then(res => {
+        console.log(res)
+        userInfoData.value = res.data.response
+    })
+}
 
 const groupPage = ref([
     {
@@ -48,6 +66,10 @@ const groupPage = ref([
     }
 ])
 const GroupForm = (id: number) => {
+    if (userInfoData.value.isProduct) {
+        showToast('您已提交过作品')
+        return false
+    }
     router.push({
         path: '/groupForm',
         query: {

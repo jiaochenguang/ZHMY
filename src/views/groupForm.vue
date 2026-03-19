@@ -8,7 +8,7 @@
                 :src="pageId == 1 ? 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/FormTopIcon.png' : 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/FormTopIcon1.png'" />
             <div class="group">
                 <div class="group-title">{{ pageId == 1 ? '社会组' : '青少年组' }}</div>
-                <div class="group-desc">{{ pageId == 1 ? '社会组' : '2008年4月（包含4月）之后出生的青少年' }}</div>
+                <div class="group-desc">{{ pageId == 1 ? '广大摄影爱好者' : '2008年4月（包含4月）之后出生的青少年' }}</div>
             </div>
         </div>
 
@@ -36,7 +36,7 @@
                     <div :class="['select', form.areaName ? 'select1' : '']" @click="chooseRegion">
                         <span>{{ form.areaName ? form.provinceName + '/' + form.cityName + '/' + form.areaName :
                             '请选择所在地区'
-                        }}</span>
+                            }}</span>
                         <img class="arrow" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/FormDownArrow.png">
                     </div>
                 </div>
@@ -78,10 +78,10 @@
                 <div class="card-title">参赛信息</div>
                 <div class="form-item" v-if="pageId == 1">
                     <div class="label">
-                        参赛单元 <span>*</span>
+                        参赛单元 <span>*</span><span class="labelTsiap">（可多选，最多选3个）</span>
                     </div>
-                    <div :class="['select', unitText ? 'select1' : '']" @click="chooseGroup">
-                        <span>{{ unitText ? unitText : '选择单元' }}</span>
+                    <div :class="['select', form.unit ? 'select1' : '']" @click="chooseGroup">
+                        <span>{{ form.unit ? form.unit : '选择单元' }}</span>
                         <img class="arrow" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/FormDownArrow.png">
                     </div>
                 </div>
@@ -89,11 +89,8 @@
                     <div class="label">
                         参赛单元 <span>*</span>
                     </div>
-                    <div :class="['select', unitText ? 'select1' : '']" style="background: #F4F4F4;">
-                        <!-- <span>{{ unitText ? unitText : '选择单元' }}</span> -->
-                        <input value="青少年眼中的美丽中国" disabled placeholder="用于未成年人获奖权益确认">
-                        <img class="arrow" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/FormDownArrow.png">
-                    </div>
+                    <input style="background: #F4F4F4;" class="input" disabled value="青少年眼中的美丽中国"
+                        placeholder="用于未成年人获奖权益确认">
                 </div>
 
                 <div class="form-item">
@@ -158,7 +155,7 @@
                             {{ item.title }}
                         </div>
                         <img class="UnitViewMinItemRight"
-                            :src="index == unitIndex ? 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/radioActive.png' : 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/radioNIcon.png'"
+                            :src="item.check ? 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/radioActive.png' : 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/radioNIcon.png'"
                             alt="">
                     </div>
                 </div>
@@ -316,12 +313,13 @@ let unitText = ref('')
 
 
 const radioUnitFn = (index: number) => {
-    unitIndex.value = index
+    unitList.value[index].check = !unitList.value[index].check
+    // unitIndex.value = index
 }
 const UnitConfirm = () => {
     showUnit.value = false
-    unitText.value = unitList.value[unitIndex.value].title
-    form.value.unit = unitList.value[unitIndex.value].id
+    form.value.unit = unitList.value.filter(i => i.check).map(i => i.title).join(',')
+    console.log(form.value.unit)
 }
 const chooseGroup = () => {
     console.log("选择单元")
@@ -437,7 +435,7 @@ const submitFn = () => {
         return false
     }
     if (pageId.value == 2) {
-        form.value.unit = 4
+        form.value.unit = '青少年眼中的美丽中国'
     }
     submit(form.value).then(res => {
         console.log(res)
@@ -452,16 +450,17 @@ const setUnit = () => {
         list = [{
             id: 1,
             title: '百鸟欢鸣',
-
+            check: false
         },
         {
             id: 2,
             title: '花开盛世',
-
+            check: false
         },
         {
             id: 3,
             title: '神奇物种',
+            check: false
         },
         ]
 
@@ -470,6 +469,7 @@ const setUnit = () => {
             {
                 id: 4,
                 title: '青少年眼中的美丽中国',
+                check: false
             }
         ]
     }
@@ -642,6 +642,14 @@ input::placeholder {
     font-size: 28px;
     margin-top: 16px;
     color: #5E6662;
+}
+
+.select span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .select1 {
@@ -834,5 +842,13 @@ input {
     margin: 0;
     background: transparent;
     outline: 0;
+}
+
+.labelTsiap {
+    font-family: PingFang SC, PingFang SC;
+    font-weight: 400;
+    font-size: 24px;
+    color: #B0B0B0 !important;
+    display: inline-block;
 }
 </style>

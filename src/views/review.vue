@@ -11,9 +11,7 @@
             <div class="contentTitle">{{ pageData.productName }}</div>
             <div class="contentInfo">
                 <div>{{ pageData.username }} </div>
-                <div>{{ pageData.unit == 1 ? '百鸟欢鸣' : pageData.unit == 2 ? '花开盛世' :
-                    pageData.unit ==
-                        3 ? '神奇物种' : '青少年眼中的美丽中国' }}</div>
+                <div>{{ pageData.unit }}</div>
             </div>
         </div>
         <div class="reviewPageYY" v-if="pageData.status == 2">原因：{{ pageData.remark }}</div>

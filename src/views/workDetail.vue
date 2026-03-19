@@ -2,10 +2,7 @@
     <div class="workPage">
         <img class="workPageImg" :src="productDetailinfo.productImage" alt="">
         <div class="workPageinfo">
-            <div class="workPageinfounit">参赛单元： {{ productDetailinfo.unit == 1 ? '百鸟欢鸣' : productDetailinfo.unit == 2 ?
-                '花开盛世' :
-                productDetailinfo.unit ==
-                    3 ? '神奇物种' : '青少年眼中的美丽中国' }}</div>
+            <div class="workPageinfounit">参赛单元： {{ productDetailinfo.unit }}</div>
             <div class="workPageinfoTitle">{{ productDetailinfo.productName }}</div>
             <div class="workPageinfoName">
                 <div>{{ productDetailinfo.username }}</div>
@@ -14,7 +11,7 @@
             </div>
             <div class="adress"> {{ productDetailinfo.provinceName }}-{{ productDetailinfo.cityName }}-{{
                 productDetailinfo.areaName
-                }} {{ productDetailinfo.type == 2 ? productDetailinfo.schoolName : '' }}</div>
+            }} {{ productDetailinfo.type == 2 ? productDetailinfo.schoolName : '' }}</div>
             <div class="workPageheart">
                 <img class="workPageheartIcon" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/heartIcon.png"
                     alt="">
