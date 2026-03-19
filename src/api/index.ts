@@ -9,6 +9,8 @@ export const upload = (data?: any) => request({ type: "study-power/upload" }, da
 export const submit = (data?: any) => post({ type: "study-power/submit" }, data, {}, false);
 export const audit = (data?: any) => get({ type: "study-power/audit" }, data, {}, false);
 export const vote = (data?: any) => post({ type: "study-power/vote" }, data, {}, false);
+export const edit = (data?: any) => post({ type: "study-power/edit" }, data, {}, false);
+
 
 
 

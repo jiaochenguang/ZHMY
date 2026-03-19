@@ -1,7 +1,8 @@
 import axios, { type AxiosRequestConfig, type AxiosResponse } from "axios";
+import { Icon, showToast, closeToast, showLoadingToast } from 'vant';
 
-const baseURL = "https://act.yqsvip.com/dzp/dyzmttd/";
-// const baseURL = "http://192.168.31.210:50005/dyzmttd/";
+// const baseURL = "https://act.yqsvip.com/dzp/dyzmttd/";
+const baseURL = "http://192.168.31.210:50005/dyzmttd/";
 
 
 const instance = axios.create({
@@ -25,7 +26,13 @@ export const get = (url: RequestUrl, params?: any, config: AxiosRequestConfig = 
       ...config,
     })
       .then((response) => {
-        resolve(response);
+        // resolve(response);
+        if (response.data.code == 0) {
+          resolve(response);
+        }
+        if (response.data.code == 500) {
+          showToast(response.data.info)
+        }
       })
       .catch((error) => {
         reject(error);
@@ -45,7 +52,12 @@ export const post = (url: RequestUrl, data?: any, config: AxiosRequestConfig = {
       ...config,
     })
       .then((response) => {
-        resolve(response);
+        if (response.data.code == 0) {
+          resolve(response);
+        }
+        if (response.data.code == 500) {
+          showToast(response.data.info)
+        }
       })
       .catch((error) => {
         reject(error);
@@ -65,7 +77,13 @@ export const request = (url: RequestUrl, data: any, method: string, config?: Axi
       ...config,
     })
       .then((response) => {
-        resolve(response);
+        // resolve(response);
+        if (response.data.code == 0) {
+          resolve(response);
+        }
+        if (response.data.code == 500) {
+          showToast(response.data.info)
+        }
       })
       .catch((error) => {
         reject(error);

@@ -172,7 +172,7 @@
 import { ref, onMounted, onActivated } from "vue"
 import { useRouter, useRoute } from 'vue-router'
 import { Icon, showToast, closeToast, showLoadingToast } from 'vant';
-import { area, submit, upload, userInfo } from "@/api/index";
+import { area, submit, upload, userInfo, edit } from "@/api/index";
 
 // import { areaList } from '@vant/area-data';
 
@@ -364,15 +364,15 @@ const agree1 = ref(false)
 const agree2 = ref(false)
 
 // 获取用户信息
-let userInfoData = ref({})
-const getUserInfo = () => {
-    userInfo({
-        userId: localStorage.getItem('XXQGSYDS_2026318_userId')
-    }).then(res => {
-        console.log(res)
-        userInfoData.value = res.data.response
-    })
-}
+// let userInfoData = ref({})
+// const getUserInfo = () => {
+//     userInfo({
+//         userId: localStorage.getItem('XXQGSYDS_2026318_userId')
+//     }).then(res => {
+//         console.log(res)
+//         userInfoData.value = res.data.response
+//     })
+// }
 
 
 
@@ -401,10 +401,10 @@ let form = ref({
 
 
 const submitFn = () => {
-    if (userInfoData.value.isProduct) {
-        showToast('您已提交作品，请勿重复提交')
-        return
-    }
+    // if (userInfoData.value.isProduct) {
+    //     showToast('您已提交作品，请勿重复提交')
+    //     return
+    // }
     form.value.userId = localStorage.getItem('XXQGSYDS_2026318_userId')
     form.value.type = pageId.value
     if (form.value.username == '') {
@@ -460,10 +460,19 @@ const submitFn = () => {
     if (pageId.value == 2) {
         form.value.unit = '青少年眼中的美丽中国'
     }
-    submit(form.value).then(res => {
-        console.log(res)
-        router.push('/submission')
-    })
+
+
+    if (form.value.id) {
+        edit(form.value).then(res => {
+            console.log(res)
+            router.push('/submission')
+        })
+    } else {
+        submit(form.value).then(res => {
+            console.log(res)
+            router.push('/submission')
+        })
+    }
 }
 
 
@@ -498,12 +507,12 @@ const setUnit = () => {
     }
     unitList.value = list
 }
-onActivated(() => {
-    let userId = localStorage.getItem('XXQGSYDS_2026318_userId')
-    if (userId) {
-        getUserInfo()
-    }
-})
+// onActivated(() => {
+//     let userId = localStorage.getItem('XXQGSYDS_2026318_userId')
+//     if (userId) {
+//         getUserInfo()
+//     }
+// })
 onMounted(() => {
     getRegion()
     if (route.query.pageData) {
