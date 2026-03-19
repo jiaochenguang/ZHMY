@@ -421,6 +421,7 @@ const zhongzhiFn = () => {
     groupIndex.value = -1
     productList.value = []
     pageNum.value = 1
+    UnitValue.value = ''
     PXList.value[1].title = '选择地区'
     PXList.value[2].title = '选择单元'
     PXList.value[3].title = '选择组别'
