@@ -330,10 +330,12 @@ const uploadWork = () => {
     const input = document.createElement('input')
     input.type = 'file'
     input.accept = 'image/*' // 只选图片，要所有文件删掉这行
-    // ✅ 关键：禁止拍照，只允许选择本地文件
-    input.capture = undefined  // 或者直接删除 capture 属性
-    // 移动端强制不调用相机，只打开文件选择器
-    input.setAttribute('capture', '')
+
+    // ✅ 全端强制：只选图片，禁止拍照
+    input.setAttribute('capture', 'files')
+    input.removeAttribute('capture') // 双重保险
+    input.setAttribute('style', 'display:none;')
+
     // 2. 选择文件后触发
     input.onchange = (e) => {
         console.log('选择文件后触发', e)
