@@ -39,8 +39,6 @@
                         <div class="paixuViewZPNum">共{{ productList.length }}个作品</div>
                         <div class="workNumChongzhi" @click="zhongzhiFn">重置筛选</div>
                     </div>
-
-
                 </div>
             </div>
             <div class="listView">
@@ -154,7 +152,6 @@ onMounted(() => {
     } else {
         loginFn()
     }
-
 })
 onActivated(() => {
     const index = productList.value.findIndex(item => item.id == storeF.$state.isVoteId)

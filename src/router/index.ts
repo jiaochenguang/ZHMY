@@ -21,7 +21,7 @@ const routes: Array<any> = [
         name: 'groupForm',
         component: () => import('../views/groupForm.vue'),
         meta: {
-            KeepAlive: false
+            KeepAlive: true
         }
     },
     {
