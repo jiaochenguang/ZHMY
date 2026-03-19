@@ -9,7 +9,8 @@
             <!-- v-for="(item, index) in certificateList" :key="item.name" -->
             <div class="certificateContainerContentItem">
                 <img class="certificateContainerContentItemImg" :src="certificateUrl" alt="">
-                <div class="certificateContainerContentBtn" @click="goAdress">领取纸质证书</div>
+                <div class="certificateContainerContentBtn" @click="goAdress">{{ orderDesc.orderStatus ==
+                    1 ? '查看订单' : '领取纸质证书' }}</div>
                 <div class="certificateContainerContenttisp">长按保存到本地</div>
             </div>
         </div>
