@@ -150,8 +150,9 @@
                         <div class="UnitViewMinItemLeft">
                             {{ item.title }}
                         </div>
+                        <!-- item.check -->
                         <img class="UnitViewMinItemRight"
-                            :src="item.check ? 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/radioActive.png' : 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/radioNIcon.png'"
+                            :src="index == unitIndex ? 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/radioActive.png' : 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/radioNIcon.png'"
                             alt="">
                     </div>
                 </div>
@@ -309,13 +310,14 @@ let unitText = ref('')
 
 
 const radioUnitFn = (index: number) => {
-    unitList.value[index].check = !unitList.value[index].check
-    // unitIndex.value = index
+    // unitList.value[index].check = !unitList.value[index].check
+    unitIndex.value = index
 }
 const UnitConfirm = () => {
+    form.value.unit = unitList.value[unitIndex.value].title
     showUnit.value = false
-    form.value.unit = unitList.value.filter(i => i.check).map(i => i.title).join(',')
-    console.log(form.value.unit)
+    // form.value.unit = unitList.value.filter(i => i.check).map(i => i.title).join(',')
+    // console.log(form.value.unit)
 }
 const chooseGroup = () => {
     console.log("选择单元")
@@ -510,6 +512,7 @@ onActivated(() => {
     // }
     if (route.query.id) {
         pageId.value = route.query.id
+        setUnit()
     }
 })
 onMounted(() => {
