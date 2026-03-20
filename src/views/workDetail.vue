@@ -11,7 +11,7 @@
             </div>
             <div class="adress"> {{ productDetailinfo.provinceName }}-{{ productDetailinfo.cityName }}-{{
                 productDetailinfo.areaName
-            }} {{ productDetailinfo.type == 2 ? productDetailinfo.schoolName : '' }}</div>
+                }} {{ productDetailinfo.type == 2 ? productDetailinfo.schoolName : '' }}</div>
             <div class="workPageheart">
                 <img class="workPageheartIcon" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/heartIcon.png"
                     alt="">
@@ -166,13 +166,6 @@ onMounted(() => {
     object-fit: scale-down;
     display: block;
     margin: 0 auto;
-
-    /* 关键：宽图自动缩小，完全显示 */
-    /* width: 100%; */
-    /* height: 600px;
-    display: block;
-    margin: 0 auto; */
-    /* object-fit: cover; */
 }
 
 .workPageinfo {
@@ -351,17 +344,8 @@ onMounted(() => {
 
 .previewViewImg {
     width: 100vw;
-    /* height: 80vh; */
-    /* 高度强制 600px */
     max-width: 100%;
-    /* 宽度绝不超出容器 */
-    /* width: auto; */
-    /* 自动适配比例 */
     object-fit: scale-down;
-    /* 关键：宽图自动缩小，完全显示 */
-    /* width: 100%; */
-    /* max-width: 750px; */
-    /* object-fit: cover; */
     position: absolute;
     top: 50%;
     left: 50%;
