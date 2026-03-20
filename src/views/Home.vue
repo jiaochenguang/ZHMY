@@ -96,8 +96,9 @@
                 </div>
             </div>
         </van-popup>
+        <!-- height: '75vh', -->
         <van-popup v-model:show="showRegion" :round="true" position="bottom"
-            :style="{ width: '100%', height: '75vh', borderRadius: '32px 32px 0 0' }">
+            :style="{ width: '100%', borderRadius: '32px 32px 0 0' }">
             <div class="RegionView">
                 <van-cascader v-model="cascaderValue" :field-names="fieldNames" title="请选择所在地区" :options="options"
                     @close="showRegion = false" @change="onCascaderChange" @finish="onCascaderFinish" />
