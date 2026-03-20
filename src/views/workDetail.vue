@@ -1,6 +1,6 @@
 <template>
     <div class="workPage">
-        <img class="workPageImg" :src="productDetailinfo.productImage" alt="">
+        <img class="workPageImg" :src="productDetailinfo.productImage" alt="" @click="preview">
         <div class="workPageinfo">
             <div class="workPageinfounit">参赛单元： {{ productDetailinfo.unit }}</div>
             <div class="workPageinfoTitle">{{ productDetailinfo.productName }}</div>
@@ -45,6 +45,12 @@
                 <div class="shareViewTisp">长按保存海报，转发至微信聊天或朋友圈 获取亲友支持！</div>
                 <img class="shareViewClose" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/shareCloseIcon.png"
                     alt="" @click="showShare = false">
+            </div>
+        </van-popup>
+        <van-popup v-model:show="previewshow" position="bottom"
+            :style="{ width: '100%', height: '100vh', background: '#000', padding: '0px', margin: '0px' }">
+            <div class="previewView" @click="previewshow = false">
+                <img class="previewViewImg" @click.stop="" :src="productDetailinfo.productImage" alt="">
             </div>
         </van-popup>
     </div>
@@ -108,6 +114,11 @@ const showLike = () => {
         })
     }
 }
+// 预览
+let previewshow = ref(false)
+const preview = () => {
+    previewshow.value = true
+}
 
 // 登录
 let userId = ref('')
@@ -141,9 +152,11 @@ onMounted(() => {
 }
 
 .workPageImg {
-    width: 100%;
+    /* width: 100%; */
     height: 600px;
-    object-fit: cover;
+    display: block;
+    margin: 0 auto;
+    /* object-fit: cover; */
 }
 
 .workPageinfo {
@@ -301,5 +314,20 @@ onMounted(() => {
 
 .transparency {
     opacity: 0.5;
+}
+
+.previewView {
+    width: 100%;
+    height: 100vh;
+    position: relative;
+}
+
+.previewViewImg {
+    width: 100%;
+    height: 80vh;
+    object-fit: cover;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
 }
 </style>
