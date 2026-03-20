@@ -140,7 +140,7 @@
 
         <van-popup v-model:show="showKF" position="center" :style="{ width: '100%', background: 'transparent' }">
             <div class="kefuView">
-                <div class="kefuViewbtn" @click="callFn">立即拨打</div>
+                <!-- <div class="kefuViewbtn" @click="callFn">立即拨打</div> -->
                 <!-- <a class="kefuViewbtn" :href="`tel:${cleanPhoneNumber}`" @click="handleCall">
                     立即拨打
                 </a> -->
@@ -153,7 +153,7 @@ import { area, login, product, userInfo } from "@/api/index";
 import { storeToRefs } from 'pinia'
 import { ref, reactive, toRef, onMounted, watch, onActivated, computed } from 'vue'
 import { Icon, showToast, closeToast, showLoadingToast } from 'vant';
-import { makePhoneCallWithFallback } from '@/utils/platformAdapter';
+// import { makePhoneCallWithFallback } from '@/utils/platformAdapter';
 
 import { useStore } from '@/stores/index'
 import city from '@/utils/city.json'
@@ -211,12 +211,12 @@ onActivated(() => {
 // 客服
 let showKF = ref(false)
 const callFn = async () => {
-    try {
-        await makePhoneCallWithFallback('12361');
-    } catch (err) {
-        console.error('拨号异常:', err);
-        showToast('拨号失败，请手动拨打');
-    }
+    // try {
+    //     await makePhoneCallWithFallback('12361');
+    // } catch (err) {
+    //     console.error('拨号异常:', err);
+    //     showToast('拨号失败，请手动拨打');
+    // }
     // window.location.href = 'tel:12361;';
     // callPhone('12361')
 }
@@ -1031,8 +1031,8 @@ const scrollfun = (e: any) => {
 
 .kefuView {
     width: 100%;
-    height: 592px;
-    background: url('https://dyanyapi.elecottech.com/h5_static_img/XXQG/kefuBG.png') no-repeat;
+    height: 498px;
+    background: url('https://dyanyapi.elecottech.com/h5_static_img/XXQG/kefuBG1.png') no-repeat;
     background-size: 100% 100%;
     position: relative;
 }
