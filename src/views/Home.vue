@@ -190,7 +190,15 @@ onActivated(() => {
 // 客服
 let showKF = ref(false)
 const callFn = () => {
-    window.location.href = 'tel:12361;';
+    // window.location.href = 'tel:12361;';
+    callPhone('12361')
+}
+const callPhone = (phone) => {
+    const a = document.createElement('a');
+    a.href = 'tel:' + phone;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
 }
 
 // 登录
