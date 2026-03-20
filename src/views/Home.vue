@@ -140,7 +140,10 @@
 
         <van-popup v-model:show="showKF" position="center" :style="{ width: '100%', background: 'transparent' }">
             <div class="kefuView">
-                <div class="kefuViewbtn" @click="callFn">立即拨打</div>
+                <!-- <div class="kefuViewbtn" @click="callFn">立即拨打</div> -->
+                <a class="kefuViewbtn" :href="`tel:${cleanPhoneNumber}`" @click="handleCall">
+                    立即拨打
+                </a>
             </div>
         </van-popup>
     </div>
@@ -148,7 +151,7 @@
 <script setup lang="ts">
 import { area, login, product, userInfo } from "@/api/index";
 import { storeToRefs } from 'pinia'
-import { ref, reactive, toRef, onMounted, watch, onActivated } from 'vue'
+import { ref, reactive, toRef, onMounted, watch, onActivated, computed } from 'vue'
 import { Icon, showToast, closeToast, showLoadingToast } from 'vant';
 import { useStore } from '@/stores/index'
 import city from '@/utils/city.json'
@@ -159,6 +162,22 @@ const fieldNames = {
     text: 'text',
     value: 'value',
     children: 'children',
+};
+
+const phoneNumber = ref('12361'); // 你的电话号码
+// 清理号码，只保留数字
+const cleanPhoneNumber = computed(() => {
+    return phoneNumber.value.replace(/\D/g, '');
+});
+// 点击处理（可选，用于埋点等）
+const handleCall = (e) => {
+    // 不要阻止默认行为！
+    // e.preventDefault(); // ❌ 绝对不要这样做
+
+    // 这里可以添加埋点逻辑
+    console.log('用户点击拨号:', cleanPhoneNumber.value);
+
+    // 浏览器会自动处理 tel: 协议
 };
 onMounted(() => {
     userId.value = localStorage.getItem('XXQGSYDS_2026318_userId')
