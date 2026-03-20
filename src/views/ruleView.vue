@@ -76,13 +76,15 @@
 .copyright-wrapper {
     width: 100%;
     max-width: 860px;
+    min-height: 100vh;
+    background: #ffffff;
     margin: 0 auto;
     padding: 20px;
     box-sizing: border-box;
 }
 
 .copyright-box {
-    background: #ffffff;
+
     padding: 32px 28px;
     border-radius: 12px;
     font-size: 27px;
