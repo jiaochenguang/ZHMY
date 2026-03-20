@@ -28,8 +28,10 @@
                     <div class="paixu">
                         <div class="paixuItme" v-for="(item, index) in PXList" :key="item.id"
                             @click="filterFn(item, index)">
-                            <!-- {{ item.id == 0 ? (sortIndex == 1 ? '升序' : '降序') : item.title }} -->
-                            <div class="paixuItmeText">{{ item.title }}</div>
+                            <!-- {{ item.title }} -->
+                            <div class="paixuItmeText">{{ item.id == 0 ? (sortIndex == 1 ? '点赞数升序' : '点赞数降序') :
+                                item.title }}
+                            </div>
 
                             <img class="paixuItmeArrow"
                                 :src="sortIndex == 1 ? 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/SxArrow.png' : 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/JxArrow.png'"
@@ -433,7 +435,7 @@ const groupList = ref([
     {
         id: 0,
         icon: 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/studentGroup.png',
-        title: '学生组'
+        title: '青少年组'
     }
 ])
 const zhongzhiFn = () => {
@@ -461,8 +463,7 @@ const filterFn = (item: any, index: number) => {
         productList.value = []
         pageNum.value = 1
         getProduct()
-
-        showToast(`${sortIndex.value == 1 ? '点赞数升序' : '点赞数降序'}`)
+        // showToast(`${sortIndex.value == 1 ? '点赞数升序' : '点赞数降序'}`)
         console.log(sortIndex.value, 'sortIndex.value')
     }
     if (item.id == 1) {
@@ -710,7 +711,7 @@ const scrollfun = (e: any) => {
 
 .paixuItme {
     height: 56px;
-    max-width: 260px;
+    max-width: 230px;
     background: #FFFFFF;
     border-radius: 16px 16px 16px 16px;
     display: inline-flex;

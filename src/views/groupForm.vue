@@ -36,7 +36,7 @@
                     <div :class="['select', form.areaName ? 'select1' : '']" @click="chooseRegion">
                         <span>{{ form.areaName ? form.provinceName + '/' + form.cityName + '/' + form.areaName :
                             '请选择所在地区'
-                            }}</span>
+                        }}</span>
                         <img class="arrow" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/FormDownArrow.png">
                     </div>
                 </div>
@@ -99,7 +99,7 @@
                 </div>
                 <!-- 上传作品 -->
                 <div class="upload">
-                    <img class="upload-icon" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/upLoadIcon.png"
+                    <img class="upload-icon" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/upLoadIcon1.png"
                         @click="uploadWork" v-if="!form.productImage">
                     <img class="upload-icon" :src="form.productImage" v-else>
                     <div class="chongxinUp" v-if="form.productImage" @click="uploadWork">重新上传</div>
