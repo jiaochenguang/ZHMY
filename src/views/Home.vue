@@ -140,10 +140,10 @@
 
         <van-popup v-model:show="showKF" position="center" :style="{ width: '100%', background: 'transparent' }">
             <div class="kefuView">
-                <!-- <div class="kefuViewbtn" @click="callFn">立即拨打</div> -->
-                <a class="kefuViewbtn" :href="`tel:${cleanPhoneNumber}`" @click="handleCall">
+                <div class="kefuViewbtn" @click="callFn">立即拨打</div>
+                <!-- <a class="kefuViewbtn" :href="`tel:${cleanPhoneNumber}`" @click="handleCall">
                     立即拨打
-                </a>
+                </a> -->
             </div>
         </van-popup>
     </div>
@@ -153,6 +153,8 @@ import { area, login, product, userInfo } from "@/api/index";
 import { storeToRefs } from 'pinia'
 import { ref, reactive, toRef, onMounted, watch, onActivated, computed } from 'vue'
 import { Icon, showToast, closeToast, showLoadingToast } from 'vant';
+import { makePhoneCallWithFallback } from '@/utils/platformAdapter';
+
 import { useStore } from '@/stores/index'
 import city from '@/utils/city.json'
 const storeF = useStore()
@@ -208,24 +210,30 @@ onActivated(() => {
 
 // 客服
 let showKF = ref(false)
-const callFn = () => {
+const callFn = async () => {
+    try {
+        await makePhoneCallWithFallback('12361');
+    } catch (err) {
+        console.error('拨号异常:', err);
+        showToast('拨号失败，请手动拨打');
+    }
     // window.location.href = 'tel:12361;';
-    callPhone('12361')
+    // callPhone('12361')
 }
 // 终极拨号函数（彻底解决安卓 WebView 长数字问题）
-const callPhone = (phone) => {
-    // 第一步：清理号码，只保留数字
-    phone = phone.replace(/\D/g, '');
-    // 第二步：用 iframe 方式拨号（最稳定，安卓必过）
-    const iframe = document.createElement('iframe');
-    iframe.style.display = 'none';
-    iframe.src = `tel:${phone}`;
-    document.body.appendChild(iframe);
-    // 第三步：加载后立即移除
-    setTimeout(() => {
-        document.body.removeChild(iframe);
-    }, 100);
-}
+// const callPhone = (phone) => {
+//     // 第一步：清理号码，只保留数字
+//     phone = phone.replace(/\D/g, '');
+//     // 第二步：用 iframe 方式拨号（最稳定，安卓必过）
+//     const iframe = document.createElement('iframe');
+//     iframe.style.display = 'none';
+//     iframe.src = `tel:${phone}`;
+//     document.body.appendChild(iframe);
+//     // 第三步：加载后立即移除
+//     setTimeout(() => {
+//         document.body.removeChild(iframe);
+//     }, 100);
+// }
 
 // 登录
 let userId = ref('')
