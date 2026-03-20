@@ -122,20 +122,16 @@
             <button class="submit" @click="submitFn">
                 提交报名
             </button>
-
         </div>
         <!-- height: '75vh', -->
         <van-popup v-model:show="showRegion" :round="true" position="bottom"
             :style="{ width: '100%', borderRadius: '32px 32px 0 0' }">
             <div class="RegionView">
-                <!-- <van-area @cancel="showRegion = false" @confirm="RegionConfirm" v-model="RegionValue" title="标题"
-                    :area-list="RegionList" /> -->
                 <van-cascader v-model="cascaderValue" :field-names="fieldNames" title="请选择所在地区" :options="options"
                     @close="showRegion = false" @change="onCascaderChange" @finish="onCascaderFinish" />
+                <div class="RegionViewBottom"></div>
             </div>
         </van-popup>
-
-
 
         <van-popup v-model:show="showUnit" :round="true" position="bottom"
             :style="{ width: '100%', borderRadius: '32px 32px 0 0' }">
@@ -889,5 +885,10 @@ input {
     font-size: 24px;
     color: #B0B0B0 !important;
     display: inline-block;
+}
+
+.RegionViewBottom {
+    width: 100%;
+    height: 30px;
 }
 </style>

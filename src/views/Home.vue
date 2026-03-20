@@ -4,6 +4,8 @@
             <div class="cansai" @click="cansai">
             </div>
             <div class="ruleView" @click="goRule">活动启事</div>
+            <img @click="showKF = true" class="KeFu" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/KeFu.png"
+                alt="">
         </div>
         <div class="HomePageContent">
             <div class="HomePageContentItem HomePageContentItemT1" @click="ViewCertificate">
@@ -102,6 +104,7 @@
             <div class="RegionView">
                 <van-cascader v-model="cascaderValue" :field-names="fieldNames" title="请选择所在地区" :options="options"
                     @close="showRegion = false" @change="onCascaderChange" @finish="onCascaderFinish" />
+                <div class="RegionViewBottom"></div>
             </div>
         </van-popup>
         <van-popup v-model:show="showGroup" :round="true" position="bottom"
@@ -130,6 +133,12 @@
                 <div class="UnitViewBottom" @click="GroupConfirm">
                     确认
                 </div>
+            </div>
+        </van-popup>
+
+        <van-popup v-model:show="showKF" position="center" :style="{ width: '100%', background: 'transparent' }">
+            <div class="kefuView">
+                <div class="kefuViewbtn" @click="callFn">立即拨打</div>
             </div>
         </van-popup>
     </div>
@@ -167,6 +176,12 @@ onActivated(() => {
         getUserInfo()
     }
 })
+
+// 客服
+let showKF = ref(false)
+const callFn = () => {
+    window.location.href = 'tel:12361';
+}
 
 // 登录
 let userId = ref('')
@@ -215,7 +230,9 @@ const getProduct = () => {
         cityId: cityInfo.value.id ? cityInfo.value.id : '',
         areaId: areaInfo.value.id ? areaInfo.value.id : ''
     }).then(res => {
-        closeToast();
+        setTimeout(() => {
+            closeToast()
+        }, 500)
         isLoading.value = false
         productList.value = productList.value.concat(res.data.response)
         totalpage.value = res.data.totalpage
@@ -541,7 +558,7 @@ const scrollfun = (e: any) => {
 .HomePageTop {
     width: 100%;
     height: 836px;
-    background: url('https://dyanyapi.elecottech.com/h5_static_img/XXQG/pageTopBg.png') no-repeat;
+    background: url('https://dyanyapi.elecottech.com/h5_static_img/XXQG/hometopBg22.png') no-repeat;
     background-size: 100% auto;
     position: relative;
 }
@@ -588,7 +605,7 @@ const scrollfun = (e: any) => {
 }
 
 .HomePageContentItemT1 {
-    background: url('https://dyanyapi.elecottech.com/h5_static_img/XXQG/DQ_zhengshu.png') no-repeat;
+    background: url('https://dyanyapi.elecottech.com/h5_static_img/XXQG/DQ_zhengshu1.png') no-repeat;
     background-size: 100% 100%;
 }
 
@@ -611,6 +628,7 @@ const scrollfun = (e: any) => {
 
 .HomePageContentItemBtnT2 {
     background: #FF9E31;
+
 }
 
 .sticky {
@@ -983,9 +1001,52 @@ const scrollfun = (e: any) => {
     color: #FFFFFF;
     padding: 10px;
     box-sizing: border-box;
-    line-height: 27px;
+    line-height: 30px;
     position: absolute;
     top: 200px;
     right: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.RegionViewBottom {
+    width: 100%;
+    height: 30px;
+}
+
+.KeFu {
+    width: 148px;
+    height: 168px;
+    object-fit: cover;
+    position: absolute;
+    top: 628px;
+    right: 32px;
+}
+
+.kefuView {
+    width: 100%;
+    height: 592px;
+    background: url('https://dyanyapi.elecottech.com/h5_static_img/XXQG/kefuBG.png') no-repeat;
+    background-size: 100% 100%;
+    position: relative;
+}
+
+.kefuViewbtn {
+    width: 330px;
+    height: 108px;
+    background: #131A17;
+    border-radius: 54px 54px 54px 54px;
+    position: absolute;
+    top: 422px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    line-height: 108px;
+    font-family: PingFang SC, PingFang SC;
+    font-weight: 600;
+    font-size: 32px;
+    color: #9DF850;
 }
 </style>
