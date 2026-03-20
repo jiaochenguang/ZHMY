@@ -78,7 +78,8 @@
                 <div class="card-title">参赛信息</div>
                 <div class="form-item" v-if="pageId == 1">
                     <div class="label">
-                        参赛单元 <span>*</span><span class="labelTsiap">（可多选，最多选3个）</span>
+                        <!-- <span class="labelTsiap">（可多选，最多选3个）</span> -->
+                        参赛单元 <span>*</span>
                     </div>
                     <div :class="['select', form.unit ? 'select1' : '']" @click="chooseGroup">
                         <span>{{ form.unit ? form.unit : '选择单元' }}</span>

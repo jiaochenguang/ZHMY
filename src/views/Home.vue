@@ -248,54 +248,7 @@ const goRule = () => {
     })
 }
 
-// 获取省市数据
-let parentId = ref(0)
-const fieldNames = {
-    text: 'name',
-    value: 'id',
-    children: 'children',
-};
-const getRegion = () => {
-    area({
-        parentId: parentId.value
-    }).then(res => {
-        if (parentId.value === 0) {
-            options.value = res.data.response.map(item => {
-                return {
-                    id: item.id,
-                    name: item.name,
-                    children: []
-                }
-            })
-        }
-        if (parentId.value !== 0 && tabIndexs.value === 0) {
-            let index = options.value.findIndex(item => item.id === parentId.value)
-            options.value[index].children = res.data.response.map(item => {
-                return {
-                    id: item.id,
-                    name: item.name,
-                    children: []
-                }
-            })
-        }
-        if (parentId.value !== 0 && tabIndexs.value === 1) {
-            let index1 = options.value.findIndex(item => item.id === provinceInfo.value.id)
-            let index2 = options.value[index1].children.findIndex(item => item.id === cityInfo.value.id)
-            // console.log(options.value[index1].children[index2].children)
-            options.value[index1].children[index2].children = res.data.response.map(item => {
-                return {
-                    id: item.id,
-                    name: item.name
-                }
-            })
-        }
 
-
-        closeToast();
-
-        // console.log(options.value)
-    })
-}
 
 
 
@@ -383,25 +336,78 @@ let UnitIndex = ref(-1)
 let filterIndex = ref(-1)
 let sortIndex = ref(2)
 let tabIndexs = ref(0)
+
+
+
+
+// 获取省市数据
+let parentId = ref(0)
+const fieldNames = {
+    text: 'name',
+    value: 'id',
+    children: 'children',
+};
+const getRegion = () => {
+    area({
+        parentId: parentId.value
+    }).then(res => {
+
+        if (parentId.value === 0) {
+            options.value = res.data.response.map(item => {
+                return {
+                    id: item.id,
+                    name: item.name,
+                    children: []
+                }
+            })
+        }
+        if (parentId.value !== 0 && tabIndexs.value === 0) {
+            let index = options.value.findIndex(item => item.id === parentId.value)
+            options.value[index].children = res.data.response.map(item => {
+                return {
+                    id: item.id,
+                    name: item.name,
+                    children: []
+                }
+            })
+        }
+        if (parentId.value !== 0 && tabIndexs.value === 1) {
+            let index1 = options.value.findIndex(item => item.id === provinceInfo.value.id)
+            console.log(options.value[index1].children)
+            let index2 = options.value[index1].children.findIndex(item => item.id === cityInfo.value.id)
+            options.value[index1].children[index2].children = res.data.response.map(item => {
+                return {
+                    id: item.id,
+                    name: item.name
+                }
+            })
+        }
+        closeToast();
+        // console.log(options.value)
+    })
+}
+
 // 确定地区数据
 const onCascaderChange = async ({ value, tabIndex, selectedOptions }) => {
     showLoadingToast('加载中...')
+    console.log(tabIndex, 'tabIndex')
+    console.log(selectedOptions, 'selectedOptions')
+    console.log(options.value, 'options.value')
     if (parentId.value == 0) {
         provinceInfo.value = selectedOptions[0]
         parentId.value = value
-        tabIndexs.value = tabIndex
+        // tabIndexs.value = tabIndex
         getRegion()
-
 
     } else if (tabIndexs.value == 0) {
         parentId.value = value
-        tabIndexs.value = tabIndex
+        // tabIndexs.value = tabIndex
         cityInfo.value = selectedOptions[0].children.find(item => item.id == value)
         getRegion()
 
     } else {
         parentId.value = value
-        tabIndexs.value = tabIndex
+        // tabIndexs.value = tabIndex
         selectedOptions[0].children.forEach(item => {
             if (item.children.length > 0) {
                 const res = item.children.find(itemw => itemw.id === value);
@@ -413,7 +419,9 @@ const onCascaderChange = async ({ value, tabIndex, selectedOptions }) => {
             }
         })
     }
+    tabIndexs.value = tabIndex
 };
+
 const onCascaderFinish = ({ selectedOptions }) => {
     console.log(selectedOptions)
     showRegion.value = false;
