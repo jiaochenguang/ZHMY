@@ -111,6 +111,14 @@ const routes: Array<any> = [
         meta: {
             KeepAlive: false
         }
+    },
+    {
+        path: '/ruleView',
+        name: 'ruleView',
+        component: () => import('../views/ruleView.vue'),
+        meta: {
+            KeepAlive: false
+        }
     }
 
 

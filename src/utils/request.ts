@@ -4,7 +4,6 @@ import { Icon, showToast, closeToast, showLoadingToast } from 'vant';
 const baseURL = "https://act.yqsvip.com/dzp/dyzmttd/";
 // const baseURL = "http://192.168.31.210:50005/dyzmttd/";
 
-
 const instance = axios.create({
   timeout: 100000,
   baseURL: baseURL,

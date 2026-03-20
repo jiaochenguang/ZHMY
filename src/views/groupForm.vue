@@ -36,7 +36,7 @@
                     <div :class="['select', form.areaName ? 'select1' : '']" @click="chooseRegion">
                         <span>{{ form.areaName ? form.provinceName + '/' + form.cityName + '/' + form.areaName :
                             '请选择所在地区'
-                        }}</span>
+                            }}</span>
                         <img class="arrow" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/FormDownArrow.png">
                     </div>
                 </div>
@@ -126,7 +126,7 @@
         </div>
 
         <van-popup v-model:show="showRegion" :round="true" position="bottom"
-            :style="{ width: '100%', height: '60%', borderRadius: '32px 32px 0 0' }">
+            :style="{ width: '100%', height: '70vh', borderRadius: '32px 32px 0 0' }">
             <div class="RegionView">
                 <!-- <van-area @cancel="showRegion = false" @confirm="RegionConfirm" v-model="RegionValue" title="标题"
                     :area-list="RegionList" /> -->
@@ -507,12 +507,15 @@ const setUnit = () => {
     }
     unitList.value = list
 }
-// onActivated(() => {
-//     let userId = localStorage.getItem('XXQGSYDS_2026318_userId')
-//     if (userId) {
-//         getUserInfo()
-//     }
-// })
+onActivated(() => {
+    // let userId = localStorage.getItem('XXQGSYDS_2026318_userId')
+    // if (userId) {
+    //     getUserInfo()
+    // }
+    if (route.query.id) {
+        pageId.value = route.query.id
+    }
+})
 onMounted(() => {
     getRegion()
     if (route.query.pageData) {
@@ -522,7 +525,7 @@ onMounted(() => {
     } else {
         pageId.value = route.query.id
     }
-
+    console.log(pageId.value, 'pageId.value')
     setUnit()
 })
 </script>

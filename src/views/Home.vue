@@ -1,7 +1,9 @@
 <template>
     <div class="HomePage" @scroll="scrollfun">
         <div class="HomePageTop">
-            <div class="cansai" @click="cansai"></div>
+            <div class="cansai" @click="cansai">
+            </div>
+            <div class="ruleView" @click="goRule">活动启事</div>
         </div>
         <div class="HomePageContent">
             <div class="HomePageContentItem HomePageContentItemT1" @click="ViewCertificate">
@@ -95,10 +97,8 @@
             </div>
         </van-popup>
         <van-popup v-model:show="showRegion" :round="true" position="bottom"
-            :style="{ width: '100%', height: '60%', borderRadius: '32px 32px 0 0' }">
+            :style="{ width: '100%', height: '70vh', borderRadius: '32px 32px 0 0' }">
             <div class="RegionView">
-                <!-- <van-area @cancel="showRegion = false" @confirm="RegionConfirm" v-model="RegionValue" title="标题"
-                    :area-list="RegionList" /> -->
                 <van-cascader v-model="cascaderValue" :field-names="fieldNames" title="请选择所在地区" :options="options"
                     @close="showRegion = false" @change="onCascaderChange" @finish="onCascaderFinish" />
             </div>
@@ -221,6 +221,12 @@ const getProduct = () => {
     })
 }
 
+// 规则
+const goRule = () => {
+    router.push({
+        path: '/ruleView'
+    })
+}
 
 // 获取省市数据
 let parentId = ref(0)
@@ -437,6 +443,8 @@ const filterFn = (item: any, index: number) => {
         productList.value = []
         pageNum.value = 1
         getProduct()
+
+        showToast(`${sortIndex.value == 1 ? '点赞数升序' : '点赞数降序'}`)
         console.log(sortIndex.value, 'sortIndex.value')
     }
     if (item.id == 1) {
@@ -507,6 +515,7 @@ let isLoading = ref(false)
 const scrollfun = (e: any) => {
     const { scrollTop, clientHeight, scrollHeight } = e.target;
     if (scrollTop + clientHeight >= scrollHeight) {
+        console.log('上滑加载')
         clearTimeout(timer.value);
         timer.value = setTimeout(() => {
             if (pageNum.value < totalpage.value) {
@@ -543,6 +552,7 @@ const scrollfun = (e: any) => {
     top: 498px;
     left: 50%;
     transform: translateX(-50%);
+
     /* border: #000 solid 1px; */
 }
 
@@ -646,6 +656,8 @@ const scrollfun = (e: any) => {
     border: 0;
     outline: none;
     background: transparent;
+
+
 }
 
 .searchBtn {
@@ -955,5 +967,24 @@ const scrollfun = (e: any) => {
     /* opacity: .6; */
     background: #7ED3F6;
     color: #56A6C8;
+}
+
+.ruleView {
+    width: 80px;
+    height: 80px;
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 24px 24px 24px 24px;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    text-align: center;
+    font-family: PingFang SC, PingFang SC;
+    font-weight: 500;
+    font-size: 24px;
+    color: #FFFFFF;
+    padding: 10px;
+    box-sizing: border-box;
+    line-height: 27px;
+    position: absolute;
+    top: 200px;
+    right: 32px;
 }
 </style>
