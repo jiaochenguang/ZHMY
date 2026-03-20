@@ -49,8 +49,10 @@
         </van-popup>
         <van-popup v-model:show="previewshow" position="bottom"
             :style="{ width: '100%', height: '100%', background: '#000', padding: '0px', margin: '0px' }">
-            <div class="previewView" @click="previewshow = false">
-                <img class="previewViewImg" @click.stop="" :src="productDetailinfo.productImage" alt="">
+            <div class="previewView">
+                <img class="previewViewcolse" @click="previewshow = false"
+                    src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/colsePreview2.png" alt="">
+                <img class="previewViewImg" :src="productDetailinfo.productImage" alt="">
             </div>
         </van-popup>
     </div>
@@ -322,9 +324,18 @@ onMounted(() => {
     position: relative;
 }
 
+.previewViewcolse {
+    width: 72px;
+    height: 72px;
+    display: block;
+    position: absolute;
+    top: 132px;
+    right: 32px;
+    z-index: 999;
+}
+
 .previewViewImg {
     width: 100%;
-    height: 80vh;
     object-fit: cover;
     position: absolute;
     top: 50%;
