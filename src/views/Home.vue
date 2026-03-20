@@ -193,12 +193,19 @@ const callFn = () => {
     // window.location.href = 'tel:12361;';
     callPhone('12361')
 }
+// 终极拨号函数（彻底解决安卓 WebView 长数字问题）
 const callPhone = (phone) => {
-    const a = document.createElement('a');
-    a.href = 'tel:' + phone;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    // 第一步：清理号码，只保留数字
+    phone = phone.replace(/\D/g, '');
+    // 第二步：用 iframe 方式拨号（最稳定，安卓必过）
+    const iframe = document.createElement('iframe');
+    iframe.style.display = 'none';
+    iframe.src = `tel:${phone}`;
+    document.body.appendChild(iframe);
+    // 第三步：加载后立即移除
+    setTimeout(() => {
+        document.body.removeChild(iframe);
+    }, 100);
 }
 
 // 登录
