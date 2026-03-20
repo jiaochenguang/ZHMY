@@ -47,14 +47,17 @@
                     alt="" @click="showShare = false">
             </div>
         </van-popup>
-        <van-popup v-model:show="previewshow" position="bottom"
-            :style="{ width: '100%', height: '100%', background: '#000', padding: '0px', margin: '0px' }">
+        <van-popup v-model:show="previewshow" position="center" :style="{
+            width: '100%', maxWidth: '750px', height: '100%', background: '#000', padding: '0px',
+            margin: '0px'
+        }">
             <div class="previewView">
                 <img class="previewViewcolse" @click="previewshow = false"
                     src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/colsePreview2.png" alt="">
                 <img class="previewViewImg" :src="productDetailinfo.productImage" alt="">
             </div>
         </van-popup>
+        <!-- <div class=""></div> -->
     </div>
 </template>
 
@@ -154,10 +157,21 @@ onMounted(() => {
 }
 
 .workPageImg {
-    /* width: 100%; */
     height: 600px;
+    /* 高度强制 600px */
+    max-width: 100%;
+    /* 宽度绝不超出容器 */
+    width: auto;
+    /* 自动适配比例 */
+    object-fit: scale-down;
     display: block;
     margin: 0 auto;
+
+    /* 关键：宽图自动缩小，完全显示 */
+    /* width: 100%; */
+    /* height: 600px;
+    display: block;
+    margin: 0 auto; */
     /* object-fit: cover; */
 }
 
@@ -320,6 +334,7 @@ onMounted(() => {
 
 .previewView {
     width: 100%;
+    max-width: 750px;
     height: 100vh;
     position: relative;
 }
@@ -335,10 +350,21 @@ onMounted(() => {
 }
 
 .previewViewImg {
-    width: 100%;
-    object-fit: cover;
+    width: 100vw;
+    /* height: 80vh; */
+    /* 高度强制 600px */
+    max-width: 100%;
+    /* 宽度绝不超出容器 */
+    /* width: auto; */
+    /* 自动适配比例 */
+    object-fit: scale-down;
+    /* 关键：宽图自动缩小，完全显示 */
+    /* width: 100%; */
+    /* max-width: 750px; */
+    /* object-fit: cover; */
     position: absolute;
     top: 50%;
-    transform: translateY(-50%);
+    left: 50%;
+    transform: translate(-50%, -50%);
 }
 </style>
