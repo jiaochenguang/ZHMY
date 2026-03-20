@@ -33,10 +33,16 @@
                         <span class="tip">（关联城市级赛事评选，请准确填写）</span>
                     </div>
 
-                    <div :class="['select', form.areaName ? 'select1' : '']" @click="chooseRegion">
-                        <span>{{ form.areaName ? form.provinceName + '/' + form.cityName + '/' + form.areaName :
-                            '请选择所在地区'
-                        }}</span>
+                    <div :class="['select', form.provinceName ? 'select1' : '']" @click="chooseRegion">
+                        <span style="display: flex;" v-if="form.provinceName || form.cityName || form.areaName">
+                            <span v-if="form.provinceName">{{ form.provinceName }}</span>
+                            <span v-if="form.cityName">/{{ form.cityName }}</span>
+                            <span v-if="form.areaName">/{{ form.areaName }}</span>
+                        </span>
+                        <span v-else>请选择所在地区</span>
+                        <!-- <span>{{ form.provinceName ? form.provinceName + '/' + form.cityName + '/' + form.areaName :
+                            ''
+                            }}</span> -->
                         <img class="arrow" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/FormDownArrow.png">
                     </div>
                 </div>
@@ -129,7 +135,7 @@
             :style="{ width: '100%', borderRadius: '32px 32px 0 0' }">
             <div class="RegionView">
                 <van-cascader v-model="cascaderValue" :field-names="fieldNames" title="请选择所在地区" :options="options"
-                    @close="showRegion = false" @change="onCascaderChange" @finish="onCascaderFinish" />
+                    @close="showRegion = false" @finish="onCascaderFinish" />
                 <div class="RegionViewBottom"></div>
             </div>
         </van-popup>
@@ -171,9 +177,14 @@ import { ref, onMounted, onActivated } from "vue"
 import { useRouter, useRoute } from 'vue-router'
 import { Icon, showToast, closeToast, showLoadingToast } from 'vant';
 import { area, submit, upload, userInfo, edit } from "@/api/index";
+import city from '@/utils/city.json'
 
 // import { areaList } from '@vant/area-data';
-
+const fieldNames = {
+    text: 'text',
+    value: 'value',
+    children: 'children',
+};
 const route = useRoute()
 
 
@@ -200,103 +211,36 @@ const chooseRegion = () => {
     console.log("选择地区")
     showRegion.value = true
 }
-const getRegion = () => {
-    area({
-        parentId: parentId.value
-    }).then(res => {
 
-        if (parentId.value === 0) {
-            options.value = res.data.response.map(item => {
-                return {
-                    id: item.id,
-                    name: item.name,
-                    children: []
-                }
-            })
-        }
-        if (parentId.value !== 0 && tabIndexs.value === 0) {
-            let index = options.value.findIndex(item => item.id === parentId.value)
-            options.value[index].children = res.data.response.map(item => {
-                return {
-                    id: item.id,
-                    name: item.name,
-                    children: []
-                }
-            })
-        }
-        if (parentId.value !== 0 && tabIndexs.value === 1) {
-            let index1 = options.value.findIndex(item => item.id === provinceInfo.value.id)
-            let index2 = options.value[index1].children.findIndex(item => item.id === cityInfo.value.id)
-            console.log(options.value[index1].children[index2].children)
-            options.value[index1].children[index2].children = res.data.response.map(item => {
-                return {
-                    id: item.id,
-                    name: item.name
-                }
-            })
-        }
-
-
-        closeToast();
-
-        // console.log(options.value)
-    })
-}
 // 获取地区数据
 let tabIndexs = ref(0)
 let parentId = ref(0)
-const fieldNames = {
-    text: 'name',
-    value: 'id',
-    children: 'children',
-};
+
 let provinceInfo = ref({})
 let cityInfo = ref({})
 let areaInfo = ref({})
-const onCascaderChange = async ({ value, tabIndex, selectedOptions }) => {
-    showLoadingToast('加载中...')
-    if (parentId.value == 0) {
-        provinceInfo.value = selectedOptions[0]
-        parentId.value = value
-        tabIndexs.value = tabIndex
-        getRegion()
 
-
-    } else if (tabIndexs.value == 0) {
-        parentId.value = value
-        tabIndexs.value = tabIndex
-        cityInfo.value = selectedOptions[0].children.find(item => item.id == value)
-        getRegion()
-
-    } else {
-        parentId.value = value
-        tabIndexs.value = tabIndex
-        selectedOptions[0].children.forEach(item => {
-            if (item.children.length > 0) {
-                const res = item.children.find(itemw => itemw.id === value);
-                console.log(res)
-                if (res) {
-                    areaInfo.value = res
-                    closeToast();
-                    return false
-                }
-            }
-        })
-    }
-};
 const onCascaderFinish = ({ selectedOptions }) => {
-    console.log(selectedOptions)
-    form.value.provinceId = selectedOptions[0].id
-    form.value.provinceName = selectedOptions[0].name
-    form.value.cityId = selectedOptions[1].id
-    form.value.cityName = selectedOptions[1].name
-    form.value.areaId = selectedOptions[2].id
-    form.value.areaName = selectedOptions[2].name
+
+    form.value.provinceId = selectedOptions[0].value
+    form.value.provinceName = selectedOptions[0].text
+
+    if (selectedOptions[1]) {
+        form.value.cityId = selectedOptions[1].value
+        form.value.cityName = selectedOptions[1].text
+    } else {
+        form.value.cityId = ''
+        form.value.cityName = ''
+    }
+    if (selectedOptions[2]) {
+        form.value.areaId = selectedOptions[2].value
+        form.value.areaName = selectedOptions[2].text
+    } else {
+        form.value.areaId = ''
+        form.value.areaName = ''
+    }
+    console.log(form.value)
     showRegion.value = false;
-    // form.value.provinceId = selectedOptions.map((option) => option.code).join('/')
-    // if (filterIndex.value >= 0 && filterIndex.value < PXList.value.length) {
-    //     PXList.value[filterIndex.value].title = selectedOptions.map((option) => option.name).join('/')
-    // }
 };
 
 
@@ -414,7 +358,7 @@ const submitFn = () => {
         showToast('请填写用户手机号')
         return false
     }
-    if (form.value.areaName == '') {
+    if (form.value.provinceName == '') {
         showToast('请选择所在地')
         return false
     }
@@ -507,17 +451,12 @@ const setUnit = () => {
     unitList.value = list
 }
 onActivated(() => {
-    // let userId = localStorage.getItem('XXQGSYDS_2026318_userId')
-    // if (userId) {
-    //     getUserInfo()
-    // }
     if (route.query.id) {
         pageId.value = route.query.id
         setUnit()
     }
 })
 onMounted(() => {
-    getRegion()
     if (route.query.pageData) {
         const pageData = JSON.parse(decodeURIComponent(route.query.pageData))
         pageId.value = pageData.type
@@ -527,6 +466,8 @@ onMounted(() => {
     }
     console.log(pageId.value, 'pageId.value')
     setUnit()
+    options.value = city.response
+
 })
 </script>
 

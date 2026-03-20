@@ -105,7 +105,7 @@
             :style="{ width: '100%', borderRadius: '32px 32px 0 0' }">
             <div class="RegionView">
                 <van-cascader v-model="cascaderValue" :field-names="fieldNames" title="请选择所在地区" :options="options"
-                    @close="showRegion = false" @change="onCascaderChange" @finish="onCascaderFinish" />
+                    @close="showRegion = false" @finish="onCascaderFinish" />
                 <div class="RegionViewBottom"></div>
             </div>
         </van-popup>
@@ -151,19 +151,27 @@ import { storeToRefs } from 'pinia'
 import { ref, reactive, toRef, onMounted, watch, onActivated } from 'vue'
 import { Icon, showToast, closeToast, showLoadingToast } from 'vant';
 import { useStore } from '@/stores/index'
+import city from '@/utils/city.json'
 const storeF = useStore()
 import { useRouter } from 'vue-router'
 const router = useRouter()
-
+const fieldNames = {
+    text: 'text',
+    value: 'value',
+    children: 'children',
+};
 onMounted(() => {
     userId.value = localStorage.getItem('XXQGSYDS_2026318_userId')
     if (userId.value) {
         getProduct()
-        getRegion()
+        // getRegion()
         getUserInfo()
     } else {
         loginFn()
     }
+    // console.log(city.response)
+    options.value = city.response
+
 })
 onActivated(() => {
     const index = productList.value.findIndex(item => item.id == storeF.$state.isVoteId)
@@ -182,7 +190,7 @@ onActivated(() => {
 // 客服
 let showKF = ref(false)
 const callFn = () => {
-    window.location.href = 'tel:12361';
+    window.location.href = 'tel:12361;';
 }
 
 // 登录
@@ -193,7 +201,7 @@ const loginFn = () => {
         localStorage.setItem('XXQGSYDS_2026318_userId', res.data.response)
         userId.value = res.data.response
         getProduct()
-        getRegion()
+        // getRegion()
         getUserInfo()
     })
 }
@@ -329,105 +337,50 @@ let showUnit = ref(false)
 let UnitValue = ref('')
 let showRegion = ref(false)
 let cascaderValue = ref('')
-const options = ref([]);
+
 let showGroup = ref(false)
 let groupIndex = ref(-1)
 let UnitIndex = ref(-1)
 let filterIndex = ref(-1)
 let sortIndex = ref(2)
-let tabIndexs = ref(0)
+// let tabIndexs = ref(0)
 
 
 
 
 // 获取省市数据
-let parentId = ref(0)
-const fieldNames = {
-    text: 'name',
-    value: 'id',
-    children: 'children',
-};
-const getRegion = () => {
-    area({
-        parentId: parentId.value
-    }).then(res => {
+// let parentId = ref(0)
+const options = ref([]);
 
-        if (parentId.value === 0) {
-            options.value = res.data.response.map(item => {
-                return {
-                    id: item.id,
-                    name: item.name,
-                    children: []
-                }
-            })
-        }
-        if (parentId.value !== 0 && tabIndexs.value === 0) {
-            let index = options.value.findIndex(item => item.id === parentId.value)
-            options.value[index].children = res.data.response.map(item => {
-                return {
-                    id: item.id,
-                    name: item.name,
-                    children: []
-                }
-            })
-        }
-        if (parentId.value !== 0 && tabIndexs.value === 1) {
-            let index1 = options.value.findIndex(item => item.id === provinceInfo.value.id)
-            console.log(options.value[index1].children)
-            let index2 = options.value[index1].children.findIndex(item => item.id === cityInfo.value.id)
-            options.value[index1].children[index2].children = res.data.response.map(item => {
-                return {
-                    id: item.id,
-                    name: item.name
-                }
-            })
-        }
-        closeToast();
-        // console.log(options.value)
-    })
-}
 
-// 确定地区数据
-const onCascaderChange = async ({ value, tabIndex, selectedOptions }) => {
-    showLoadingToast('加载中...')
-    console.log(tabIndex, 'tabIndex')
-    console.log(selectedOptions, 'selectedOptions')
-    console.log(options.value, 'options.value')
-    if (parentId.value == 0) {
-        provinceInfo.value = selectedOptions[0]
-        parentId.value = value
-        // tabIndexs.value = tabIndex
-        getRegion()
-
-    } else if (tabIndexs.value == 0) {
-        parentId.value = value
-        // tabIndexs.value = tabIndex
-        cityInfo.value = selectedOptions[0].children.find(item => item.id == value)
-        getRegion()
-
-    } else {
-        parentId.value = value
-        // tabIndexs.value = tabIndex
-        selectedOptions[0].children.forEach(item => {
-            if (item.children.length > 0) {
-                const res = item.children.find(itemw => itemw.id === value);
-                console.log(res)
-                if (res) {
-                    areaInfo.value = res
-                    return false
-                }
-            }
-        })
-    }
-    tabIndexs.value = tabIndex
-};
 
 const onCascaderFinish = ({ selectedOptions }) => {
     console.log(selectedOptions)
     showRegion.value = false;
     if (filterIndex.value >= 0 && filterIndex.value < PXList.value.length) {
-        PXList.value[filterIndex.value].title = selectedOptions.map((option) => option.name).join('/')
+        PXList.value[filterIndex.value].title = selectedOptions.map((option) => option.text).join('/')
     }
+    provinceInfo.value = {
+        id: selectedOptions[0].value,
+        name: selectedOptions[0].text
+    }
+    if (selectedOptions[1]) {
+        cityInfo.value = {
+            id: selectedOptions[1].value,
+            name: selectedOptions[1].text
+        }
+    } else {
+        cityInfo.value = ''
+    }
+    if (selectedOptions[2]) {
+        areaInfo.value = {
+            id: selectedOptions[2].value,
+            name: selectedOptions[2].text
+        }
+    } else {
+        areaInfo.value = ''
+    }
+
 
     productList.value = []
     pageNum.value = 1

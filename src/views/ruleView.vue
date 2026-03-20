@@ -61,8 +61,8 @@
                 <p>3. 本活动解释权属于主办单位（即“学习强国”学习平台建设运营方）。凡投稿者，即视为已同意本活动所有规定。</p>
                 <p>让我们共同举起相机与手机，定格绿水青山，记录生灵欢歌，为美丽中国留下一帧帧动人的生态印记！</p>
                 <p>期待您的参与！</p>
-                <p>“学习强国”学习平台</p>
-                <p>2026年3月</p>
+                <p class="right" style="margin-top: 30px;">“学习强国”学习平台</p>
+                <p class="right">2026年3月</p>
             </div>
         </div>
     </div>
@@ -127,5 +127,10 @@
 .section p {
     margin: 0 0 8px;
     padding-left: 4px;
+}
+
+.right {
+    width: 100%;
+    text-align: right;
 }
 </style>
