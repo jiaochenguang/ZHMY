@@ -48,7 +48,7 @@
             </div>
         </van-popup>
         <van-popup v-model:show="previewshow" position="bottom"
-            :style="{ width: '100%', height: '100vh', background: '#000', padding: '0px', margin: '0px' }">
+            :style="{ width: '100%', height: '100%', background: '#000', padding: '0px', margin: '0px' }">
             <div class="previewView" @click="previewshow = false">
                 <img class="previewViewImg" @click.stop="" :src="productDetailinfo.productImage" alt="">
             </div>
