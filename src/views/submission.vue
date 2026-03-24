@@ -15,7 +15,7 @@ import { useRouter } from 'vue-router'
 const router = useRouter()
 
 const checkStatus = () => {
-    router.replace('/review')
+    router.replace('/myWork')
 
 }
 </script>

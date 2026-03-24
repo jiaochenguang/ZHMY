@@ -101,10 +101,6 @@ const getDetail = () => {
     })
 }
 const showLike = () => {
-    if (userInfoData.value.isVote) {
-        showToast('您已点赞过')
-        return false
-    }
     if (productDetailinfo.value.isVote) {
         showToast('您已点赞过')
         return false
@@ -114,6 +110,7 @@ const showLike = () => {
             userId: userId.value
         }).then(res => {
             productDetailinfo.value.isVote = true
+            productDetailinfo.value.voteCount += 1
             showSuccess.value = true
             storeF.updateLikeStatus(route.query.id)
         })

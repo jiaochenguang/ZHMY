@@ -10,6 +10,11 @@ export const submit = (data?: any) => post({ type: "study-power/submit" }, data,
 export const audit = (data?: any) => get({ type: "study-power/audit" }, data, {}, false);
 export const vote = (data?: any) => post({ type: "study-power/vote" }, data, {}, false);
 export const edit = (data?: any) => post({ type: "study-power/edit" }, data, {}, false);
+export const studyPowerProductList = (data?: any) => post({ type: "study-power/product/list" }, data, {}, false);
+export const studyPowerProductUnit = (data?: any) => post({ type: "study-power/product/unit" }, data, {}, false);
+
+
+
 
 
 

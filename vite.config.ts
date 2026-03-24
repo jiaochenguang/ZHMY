@@ -18,6 +18,10 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src') // 设置路径别名
     }
   },
+  server: {
+    host: '0.0.0.0', // 监听所有网络接口
+    port: 3000,
+  }
   // build: {
   //   target: 'esnext' // 支持最新的 ES 特性
   // }

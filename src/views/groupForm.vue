@@ -82,23 +82,31 @@
             <!-- 参赛信息 -->
             <div class="card">
                 <div class="card-title">参赛信息</div>
-                <div class="form-item" v-if="pageId == 1">
+                <div class="form-item">
                     <div class="label">
-                        <!-- <span class="labelTsiap">（可多选，最多选3个）</span> -->
                         参赛单元 <span>*</span>
                     </div>
-                    <div :class="['select', form.unit ? 'select1' : '']" @click="chooseGroup">
+                    <!-- 社会组 -->
+                    <div :class="['select', form.unit ? 'select1' : '']" @click="chooseGroup"
+                        v-if="pageId == 1 && !isEdit">
                         <span>{{ form.unit ? form.unit : '选择单元' }}</span>
                         <img class="arrow" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/FormDownArrow.png">
                     </div>
+                    <!-- 社会组编辑 -->
+                    <input style="background: #F4F4F4;" class="input" disabled :value="form.unit"
+                        :placeholder="form.unit" v-if="pageId == 1 && isEdit">
+                    <!-- 学生组固定 -->
+                    <input style="background: #F4F4F4;" class="input" disabled value="青少年眼中的美丽中国"
+                        placeholder="用于未成年人获奖权益确认" v-if="pageId == 2">
+
                 </div>
-                <div class="form-item" v-if="pageId == 2">
+                <!-- <div class="form-item" v-if="pageId == 2">
                     <div class="label">
                         参赛单元 <span>*</span>
                     </div>
                     <input style="background: #F4F4F4;" class="input" disabled value="青少年眼中的美丽中国"
                         placeholder="用于未成年人获奖权益确认">
-                </div>
+                </div> -->
 
                 <div class="form-item">
                     <div class="label">作品名称 <span>*</span></div>
@@ -117,12 +125,12 @@
             <div class="agree">
                 <div class="agree-item" @click="agree1 = !agree1">
                     <img class="agree-icon" :src="agree1 ? agreeIcon : nAgreeIcon">
-                    <div>本人已阅读并同意<span @click="BQXY">版权协议</span></div>
+                    <div>本人已阅读并同意<span @click.stop="showCopyright = true">版权协议</span></div>
                 </div>
 
                 <div class="agree-item" @click="agree2 = !agree2">
                     <img class="agree-icon" :src="agree2 ? agreeIcon : nAgreeIcon">
-                    <div>本人已阅读并同意<span @click="MZSM">免责声明</span></div>
+                    <div>本人已阅读并同意<span @click.stop="showDisclaimer = true">免责声明</span></div>
                 </div>
             </div>
             <!-- 提交 -->
@@ -152,15 +160,18 @@
                     </div>
                 </div>
                 <div class="UnitViewMin">
-                    <div class="UnitViewMinItem" v-for="(item, index) in unitList" :key="index"
-                        @click="radioUnitFn(index)">
-                        <div class="UnitViewMinItemLeft">
-                            {{ item.title }}
+                    <div :class="['UnitViewMinItem', item.disabled ? 'UnitViewMinItemDisabled' : '']"
+                        v-for="(item, index) in unitList" :key="index" @click="radioUnitFn(index)">
+                        <div :class="['UnitViewMinItemLeft', item.disabled ? 'UnitViewMinItemLeftDisabled' : '']">
+                            {{ item.name }}
                         </div>
                         <!-- item.check -->
+                        <img class="UnitViewMinItemRightdisabled"
+                            src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/disabledIcon.png" alt=""
+                            v-if="item.disabled">
                         <img class="UnitViewMinItemRight"
                             :src="index == unitIndex ? 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/radioActive.png' : 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/radioNIcon.png'"
-                            alt="">
+                            alt="" v-else>
                     </div>
                 </div>
                 <div class="UnitViewBottom" @click="UnitConfirm">
@@ -168,6 +179,24 @@
                 </div>
             </div>
         </van-popup>
+
+
+        <van-popup v-model:show="showDisclaimer" position="bottom"
+            :style="{ width: '100%', height: '100%', background: '#fff' }">
+            <div class="Disclaimer">
+                <disclaimer :show="showDisclaimer" @close="disclaimerClose" />
+            </div>
+        </van-popup>
+
+        <van-popup v-model:show="showCopyright" position="bottom"
+            :style="{ width: '100%', height: '100%', background: '#fff' }">
+            <div class="Disclaimer">
+                <copyright :show="showCopyright" @close="copyrightClose" />
+            </div>
+        </van-popup>
+
+
+
     </div>
 </template>
 
@@ -176,8 +205,11 @@
 import { ref, onMounted, onActivated } from "vue"
 import { useRouter, useRoute } from 'vue-router'
 import { Icon, showToast, closeToast, showLoadingToast } from 'vant';
-import { area, submit, upload, userInfo, edit } from "@/api/index";
+import { area, submit, upload, userInfo, edit, studyPowerProductUnit } from "@/api/index";
 import city from '@/utils/city.json'
+import disclaimer from '@/components/disclaimer.vue'
+import copyright from '@/components/copyright.vue'
+
 
 // import { areaList } from '@vant/area-data';
 const fieldNames = {
@@ -188,9 +220,19 @@ const fieldNames = {
 const route = useRoute()
 
 
+
 const router = useRouter()
 let pageId = ref('')
 
+
+const showDisclaimer = ref(false)
+const showCopyright = ref(false)
+const disclaimerClose = () => {
+    showDisclaimer.value = false
+}
+const copyrightClose = () => {
+    showCopyright.value = false
+}
 const BQXY = () => {
     router.push('/copyright')
 }
@@ -255,14 +297,19 @@ let unitText = ref('')
 
 
 const radioUnitFn = (index: number) => {
-    // unitList.value[index].check = !unitList.value[index].check
+    if (unitList.value[index].disabled) {
+        showToast('该单元不可选！')
+        return false
+    }
     unitIndex.value = index
 }
 const UnitConfirm = () => {
-    form.value.unit = unitList.value[unitIndex.value].title
+    if (unitIndex.value == -1) {
+        showToast('请选择参赛单元！')
+        return false
+    }
+    form.value.unit = unitList.value[unitIndex.value].name
     showUnit.value = false
-    // form.value.unit = unitList.value.filter(i => i.check).map(i => i.title).join(',')
-    // console.log(form.value.unit)
 }
 const chooseGroup = () => {
     console.log("选择单元")
@@ -306,18 +353,6 @@ const nAgreeIcon =
 const agree1 = ref(false)
 const agree2 = ref(false)
 
-// 获取用户信息
-// let userInfoData = ref({})
-// const getUserInfo = () => {
-//     userInfo({
-//         userId: localStorage.getItem('XXQGSYDS_2026318_userId')
-//     }).then(res => {
-//         console.log(res)
-//         userInfoData.value = res.data.response
-//     })
-// }
-
-
 
 let form = ref({
     userId: '',
@@ -344,10 +379,6 @@ let form = ref({
 
 
 const submitFn = () => {
-    // if (userInfoData.value.isProduct) {
-    //     showToast('您已提交作品，请勿重复提交')
-    //     return
-    // }
     form.value.userId = localStorage.getItem('XXQGSYDS_2026318_userId')
     form.value.type = pageId.value
     if (form.value.username == '') {
@@ -420,54 +451,56 @@ const submitFn = () => {
 
 
 const setUnit = () => {
-    let list
-    if (pageId.value == 1) {
-        list = [{
-            id: 1,
-            title: '百鸟欢鸣',
-            check: false
-        },
-        {
-            id: 2,
-            title: '花开盛世',
-            check: false
-        },
-        {
-            id: 3,
-            title: '神奇物种',
-            check: false
-        },
-        ]
-
-    } else if (pageId.value == 2) {
-        list = [
-            {
-                id: 4,
-                title: '青少年眼中的美丽中国',
-                check: false
-            }
-        ]
-    }
-    unitList.value = list
+    unitList.value = []
+    unitIndex.value = -1
+    studyPowerProductUnit({
+        userId: localStorage.getItem('XXQGSYDS_2026318_userId'),
+        type: 1
+    }).then(res => {
+        console.log(res)
+        unitList.value = res.data.response
+    })
 }
+
+let isEdit = ref(false)
+
 onActivated(() => {
-    if (route.query.id) {
-        pageId.value = route.query.id
-        setUnit()
-    }
-})
-onMounted(() => {
+    console.log('Activated')
     if (route.query.pageData) {
+        isEdit.value = true
         const pageData = JSON.parse(decodeURIComponent(route.query.pageData))
         pageId.value = pageData.type
         form.value = pageData
     } else {
+        isEdit.value = false
         pageId.value = route.query.id
+        form.value = {
+            userId: '',
+            username: "",
+            phone: "",
+            provinceId: '',
+            provinceName: '',
+            cityId: '',
+            cityName: '',
+            areaId: '',
+            areaName: '',
+            schoolName: "",
+
+            // 学生组
+            guardianName: "",
+            guardianPhone: "",
+
+            type: '',
+            unit: "",
+            productName: "",
+            productImage: ""
+        }
     }
-    console.log(pageId.value, 'pageId.value')
     setUnit()
     options.value = city.response
 
+})
+onMounted(() => {
 })
 </script>
 
@@ -835,5 +868,25 @@ input {
 .RegionViewBottom {
     width: 100%;
     height: 30px;
+}
+
+.UnitViewMinItemDisabled {
+    background: #EEEEEE;
+}
+
+.UnitViewMinItemLeftDisabled {
+    color: #B0B0B0 !important;
+}
+
+.UnitViewMinItemRightdisabled {
+    width: 60px;
+    height: 60px;
+    position: relative;
+    left: 10px;
+}
+
+.Disclaimer {
+    width: 100%;
+    height: 100%;
 }
 </style>

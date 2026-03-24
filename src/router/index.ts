@@ -96,26 +96,34 @@ const routes: Array<any> = [
             KeepAlive: false
         }
     },
-    {
-        path: '/copyright',
-        name: 'copyright',
-        component: () => import('../views/copyright.vue'),
-        meta: {
-            KeepAlive: false
-        }
-    },
-    {
-        path: '/disclaimer',
-        name: 'disclaimer',
-        component: () => import('../views/disclaimer.vue'),
-        meta: {
-            KeepAlive: false
-        }
-    },
+    // {
+    //     path: '/copyright',
+    //     name: 'copyright',
+    //     component: () => import('../views/copyright.vue'),
+    //     meta: {
+    //         KeepAlive: false
+    //     }
+    // },
+    // {
+    //     path: '/disclaimer',
+    //     name: 'disclaimer',
+    //     component: () => import('../views/disclaimer.vue'),
+    //     meta: {
+    //         KeepAlive: false
+    //     }
+    // },
     {
         path: '/ruleView',
         name: 'ruleView',
         component: () => import('../views/ruleView.vue'),
+        meta: {
+            KeepAlive: false
+        }
+    },
+    {
+        path: '/myWork',
+        name: 'myWork',
+        component: () => import('../views/myWork.vue'),
         meta: {
             KeepAlive: false
         }

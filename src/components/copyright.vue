@@ -42,18 +42,53 @@
                 <p>3. 主办单位对本次活动的流程、规则、技术标准等操作细节拥有技术性解释权。</p>
             </div>
         </div>
+        <div class="closeView">
+            <div class="closeViewBtn" @click="colseFn">关闭</div>
+        </div>
     </div>
 </template>
 
 <script setup>
+import { ref, onMounted, defineExpose, nextTick, onActivated, watch } from 'vue'
+// 接收父组件的显示状态
+const props = defineProps({
+    show: Boolean
+})
+
+// 监听 show 变化 → 每次显示都自动滚动到顶部
+watch(
+    () => props.show,
+    (newVal) => {
+        console.log('监听 show 改变')
+        if (newVal) {
+            // 显示时 → 滚动到顶部
+            nextTick(() => {
+                const el = document.querySelector('.copyright-wrapper')
+                console.log('el', el)
+                el?.scrollTo(0, 0)
+            })
+        }
+    },
+    { immediate: true } // 第一次加载也执行
+)
+const emit = defineEmits({
+    'close': () => { },
+})
+
+const colseFn = () => {
+    emit('close')
+}
+
+
 </script>
 
 <style scoped>
 .copyright-wrapper {
     width: 100%;
-    max-width: 860px;
+    height: 100vh;
+    overflow-y: scroll;
     margin: 0 auto;
-    padding: 20px;
+    padding: 20px 20px 350px 20px;
     box-sizing: border-box;
 }
 
@@ -100,5 +135,32 @@
 .section p {
     margin: 0 0 8px;
     padding-left: 4px;
+}
+
+
+.closeView {
+    width: 100%;
+    height: 200px;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    box-shadow: 1px 0 10px rgba(0, 0, 0, 0.1);
+    padding: 32px;
+    box-sizing: border-box;
+}
+
+.closeViewBtn {
+    width: 100%;
+    height: 96px;
+    background: #131A17;
+    border-radius: 64px 64px 64px 64px;
+    font-family: PingFang SC, PingFang SC;
+    font-weight: 600;
+    font-size: 32px;
+    color: #9DF850;
+    text-align: center;
+    line-height: 96px;
 }
 </style>

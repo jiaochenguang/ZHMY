@@ -1,13 +1,13 @@
 <template>
     <div class="HomePage" @scroll="scrollfun">
         <div class="HomePageTop">
-            <div class="cansai" @click="cansai">
-            </div>
+            <div class="cansai" @click="cansai"></div>
             <div class="ruleView" @click="goRule">活动启事</div>
             <img @click="showKF = true" class="KeFu" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/KeFu.png"
                 alt="">
         </div>
         <div class="HomePageContent">
+            <div class="myWork" @click="goMyWork">我的作品</div>
             <div class="HomePageContentItem HomePageContentItemT1" @click="ViewCertificate">
                 <div
                     :class="['HomePageContentItemBtn HomePageContentItemBtnT1', !userInfoData.certUrl ? 'zhihui' : '']">
@@ -210,30 +210,13 @@ onActivated(() => {
 
 // 客服
 let showKF = ref(false)
-const callFn = async () => {
-    // try {
-    //     await makePhoneCallWithFallback('12361');
-    // } catch (err) {
-    //     console.error('拨号异常:', err);
-    //     showToast('拨号失败，请手动拨打');
-    // }
-    // window.location.href = 'tel:12361;';
-    // callPhone('12361')
+
+// 我的作品
+const goMyWork = () => {
+    router.push({
+        path: '/myWork'
+    })
 }
-// 终极拨号函数（彻底解决安卓 WebView 长数字问题）
-// const callPhone = (phone) => {
-//     // 第一步：清理号码，只保留数字
-//     phone = phone.replace(/\D/g, '');
-//     // 第二步：用 iframe 方式拨号（最稳定，安卓必过）
-//     const iframe = document.createElement('iframe');
-//     iframe.style.display = 'none';
-//     iframe.src = `tel:${phone}`;
-//     document.body.appendChild(iframe);
-//     // 第三步：加载后立即移除
-//     setTimeout(() => {
-//         document.body.removeChild(iframe);
-//     }, 100);
-// }
 
 // 登录
 let userId = ref('')
@@ -325,12 +308,7 @@ const PXList = ref([
 
 // 参赛
 const cansai = () => {
-    if (userInfoData.value.isProduct) {
-        router.push('/review')
-    } else {
-        router.push('/group')
-    }
-
+    router.push('/group')
 }
 const goDetail = (index: number, id: string | number) => {
     router.push({
@@ -536,7 +514,7 @@ const searchFn = () => {
 let isLoading = ref(false)
 const scrollfun = (e: any) => {
     const { scrollTop, clientHeight, scrollHeight } = e.target;
-    if (scrollTop + clientHeight >= scrollHeight) {
+    if (scrollTop + clientHeight >= scrollHeight - 1) {
         console.log('上滑加载')
         clearTimeout(timer.value);
         timer.value = setTimeout(() => {
@@ -586,6 +564,20 @@ const scrollfun = (e: any) => {
     width: 100%;
     padding: 32px;
     box-sizing: border-box;
+}
+
+.myWork {
+    width: 100%;
+    height: 108px;
+    background: #FF9F3E;
+    border-radius: 54px 54px 54px 54px;
+    border: 4px solid #131A17;
+    text-align: center;
+    line-height: 108px;
+    font-family: PingFang SC, PingFang SC;
+    font-weight: 600;
+    font-size: 32px;
+    color: #131A17;
 }
 
 .HomePageContentItem:first-child {

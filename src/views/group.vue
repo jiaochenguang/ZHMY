@@ -1,11 +1,12 @@
 <template>
     <div class="groupPage">
+        <div class="myWork" @click="goMyWork">我的作品</div>
         <div class="groupPageTop">
             <div class="groupPageTopLeft">
                 请选择参赛组别
                 <div class="groupPageTopLeftText">按实际年龄选择，一经提交不可修改</div>
             </div>
-            <!-- <div class="groupPageTopRight">赛事规则</div> -->
+            <div class="groupPageTopRight" @click="goRule">活动启事</div>
         </div>
         <div class="groupPageMin">
             <div :class="['groupPageMinItem', item.id == 0 ? 'groupPageMinItem1' : 'groupPageMinItem2']"
@@ -50,6 +51,19 @@ const getUserInfo = () => {
     })
 }
 
+// 规则
+const goRule = () => {
+    router.push({
+        path: '/ruleView'
+    })
+}
+// 我的作品
+const goMyWork = () => {
+    router.push({
+        path: '/myWork'
+    })
+}
+
 const groupPage = ref([
     {
         id: 1,
@@ -65,16 +79,30 @@ const groupPage = ref([
     }
 ])
 const GroupForm = (id: number) => {
-    if (userInfoData.value.isProduct) {
-        showToast('您已提交过作品')
-        return false
-    }
-    router.push({
-        path: '/groupForm',
-        query: {
-            id: id
+    if (userInfoData.value.productType == 0) {
+        router.push({
+            path: '/groupForm',
+            query: {
+                id: id
+            }
+        })
+    } else {
+        if (id != userInfoData.value.productType) {
+            showToast('您已提交过作品')
+            return false
+        } else {
+            if (userInfoData.value.isProduct) {
+                showToast('您已提交过作品')
+                return false
+            }
+            router.push({
+                path: '/groupForm',
+                query: {
+                    id: id
+                }
+            })
         }
-    })
+    }
 }
 </script>
 
@@ -91,6 +119,7 @@ const GroupForm = (id: number) => {
     width: 100%;
     display: flex;
     justify-content: space-between;
+    margin-top: 48px;
 }
 
 .groupPageTopLeft {
@@ -227,5 +256,19 @@ const GroupForm = (id: number) => {
 .groupPageBottom {
     width: 100%;
     margin-top: 48px;
+}
+
+.myWork {
+    width: 100%;
+    height: 108px;
+    background: #FF9F3E;
+    border-radius: 54px 54px 54px 54px;
+    border: 4px solid #131A17;
+    text-align: center;
+    line-height: 108px;
+    font-family: PingFang SC, PingFang SC;
+    font-weight: 600;
+    font-size: 32px;
+    color: #131A17;
 }
 </style>
