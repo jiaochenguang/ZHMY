@@ -186,7 +186,7 @@ onMounted(() => {
     if (userId.value) {
         getProduct()
         // getRegion()
-        getUserInfo()
+        // getUserInfo()
     } else {
         loginFn()
     }
