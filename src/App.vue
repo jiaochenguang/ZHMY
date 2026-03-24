@@ -1,6 +1,5 @@
 <template>
   <div>
-
     <!-- <router-view /> -->
     <router-view v-slot="{ Component }">
       <keep-alive>
