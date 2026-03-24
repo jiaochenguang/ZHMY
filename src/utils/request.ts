@@ -1,6 +1,8 @@
 import axios, { type AxiosRequestConfig, type AxiosResponse } from "axios";
 import { Icon, showToast, closeToast, showLoadingToast } from 'vant';
-
+import router from "@/router";
+// const route = useRoute();
+// const router = useRouter();
 const baseURL = "https://act.yqsvip.com/dzp/dyzmttd/";
 // const baseURL = "http://192.168.31.210:50005/dyzmttd/";
 
@@ -26,11 +28,21 @@ export const get = (url: RequestUrl, params?: any, config: AxiosRequestConfig = 
     })
       .then((response) => {
         // resolve(response);
-        if (response.data.code == 0) {
-          resolve(response);
+        if (response.data.code == 9999) {
+          showToast(response.data.info)
+          setTimeout(() => {
+            if (router.currentRoute.value.path !== '/') {
+              router.replace({ path: "/" });
+            }
+          }, 1000);
         }
         if (response.data.code == 500) {
           showToast(response.data.info)
+        }
+        if (response.data.code == 0) {
+          resolve(response);
+        } else {
+          reject(response)
         }
       })
       .catch((error) => {
@@ -51,11 +63,21 @@ export const post = (url: RequestUrl, data?: any, config: AxiosRequestConfig = {
       ...config,
     })
       .then((response) => {
-        if (response.data.code == 0) {
-          resolve(response);
+        if (response.data.code == 9999) {
+          showToast(response.data.info)
+          setTimeout(() => {
+            if (router.currentRoute.value.path !== '/') {
+              router.replace({ path: "/" });
+            }
+          }, 1000);
         }
         if (response.data.code == 500) {
           showToast(response.data.info)
+        }
+        if (response.data.code == 0) {
+          resolve(response);
+        } else {
+          reject(response)
         }
       })
       .catch((error) => {
@@ -77,11 +99,21 @@ export const request = (url: RequestUrl, data: any, method: string, config?: Axi
     })
       .then((response) => {
         // resolve(response);
-        if (response.data.code == 0) {
-          resolve(response);
+        if (response.data.code == 9999) {
+          showToast(response.data.info)
+          setTimeout(() => {
+            if (router.currentRoute.value.path !== '/') {
+              router.replace({ path: "/" });
+            }
+          }, 1000);
         }
         if (response.data.code == 500) {
           showToast(response.data.info)
+        }
+        if (response.data.code == 0) {
+          resolve(response);
+        } else {
+          reject(response)
         }
       })
       .catch((error) => {

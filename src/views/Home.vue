@@ -190,7 +190,7 @@ onMounted(() => {
     } else {
         loginFn()
     }
-    // console.log(city.response)
+
     options.value = city.response
 
 })
@@ -240,6 +240,11 @@ const getUserInfo = () => {
     }).then(res => {
         console.log(res)
         userInfoData.value = res.data.response
+    }).catch(err => {
+        console.log(err)
+        if (err.data.code == 9999) {
+            loginFn()
+        }
     })
 }
 
