@@ -13,7 +13,6 @@
         </div>
 
         <div class="content">
-
             <!-- 基础信息 -->
             <div class="card">
                 <div class="card-title">基础信息</div>
@@ -57,7 +56,6 @@
                     <div class="label">工作单位/所属机构</div>
                     <input v-model="form.schoolName" class="input" placeholder="选填，同步展示在获奖证书">
                 </div>
-
             </div>
 
             <!-- 专属信息 -->
