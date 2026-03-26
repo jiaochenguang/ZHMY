@@ -3,11 +3,9 @@
     <!-- <router-view /> -->
     <router-view v-slot="{ Component }">
       <keep-alive>
-        <component :is="Component" :key="$route.name" v-if="$route.meta.KeepAlive">
-        </component>
+        <component :is="Component" :key="$route.name" v-if="$route.meta.KeepAlive" />
       </keep-alive>
-      <component :is="Component" :key="$route.name" v-if="!$route.meta.KeepAlive">
-      </component>
+      <component :is="Component" v-if="!$route.meta.KeepAlive" />
     </router-view>
 
     <div class="fdy" v-if="is_show" @touchmove.prevent>

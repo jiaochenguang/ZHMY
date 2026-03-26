@@ -1,5 +1,5 @@
 <template>
-    <div class="HomePage" @scroll="scrollfun">
+    <div class="HomePage" ref="homeRef" @scroll="scrollfun">
         <div class="HomePageTop">
             <div class="cansai" @click="cansai"></div>
             <div class="ruleView" @click="goRule">活动启事</div>
@@ -28,13 +28,14 @@
                     <div class="paixu">
                         <div class="paixuItme" v-for="(item, index) in PXList" :key="item.id"
                             @click="filterFn(item, index)">
-                            <!-- {{ item.title }} -->
-                            <div class="paixuItmeText">{{ item.id == 0 ? (sortIndex == 1 ? '点赞数升序' : '点赞数降序') :
+
+                            <div class="paixuItmeText">{{ item.id == 0 ? (sortIndex == -1 ? '点赞数排序' : sortIndex ==
+                                1 ? '点赞数升序' : '点赞数降序') :
                                 item.title }}
                             </div>
 
                             <img class="paixuItmeArrow"
-                                :src="sortIndex == 1 ? 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/SxArrow.png' : 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/JxArrow.png'"
+                                :src="sortIndex == -1 ? 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/paixuNoStatus.png' : sortIndex == 1 ? 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/SxArrow.png' : 'https://dyanyapi.elecottech.com/h5_static_img/XXQG/JxArrow.png'"
                                 alt="" v-if="item.id == 0">
                             <img class="paixuItmeArrow"
                                 src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/downArrow.png" alt=""
@@ -160,41 +161,32 @@ import city from '@/utils/city.json'
 const storeF = useStore()
 import { useRouter } from 'vue-router'
 const router = useRouter()
+
+let homeScrollTop = ref(0)
+const homeRef = ref<HTMLElement>()
 const fieldNames = {
     text: 'text',
     value: 'value',
     children: 'children',
 };
 
-const phoneNumber = ref('12361'); // 你的电话号码
-// 清理号码，只保留数字
-const cleanPhoneNumber = computed(() => {
-    return phoneNumber.value.replace(/\D/g, '');
-});
-// 点击处理（可选，用于埋点等）
-const handleCall = (e) => {
-    // 不要阻止默认行为！
-    // e.preventDefault(); // ❌ 绝对不要这样做
-
-    // 这里可以添加埋点逻辑
-    console.log('用户点击拨号:', cleanPhoneNumber.value);
-
-    // 浏览器会自动处理 tel: 协议
-};
 onMounted(() => {
+    if (homeRef.value) {
+        homeRef.value.scrollTop = 0;
+        homeScrollTop.value = 0;
+    }
     userId.value = localStorage.getItem('XXQGSYDS_2026318_userId')
     if (userId.value) {
         getProduct()
-        // getRegion()
-        // getUserInfo()
     } else {
         loginFn()
     }
-
     options.value = city.response
-
 })
 onActivated(() => {
+    if (homeRef.value && homeScrollTop.value > 0) {
+        homeRef.value.scrollTop = homeScrollTop.value;
+    }
     const index = productList.value.findIndex(item => item.id == storeF.$state.isVoteId)
     if (index >= 0) {
         if (productList.value[index]) {
@@ -210,14 +202,12 @@ onActivated(() => {
 
 // 客服
 let showKF = ref(false)
-
 // 我的作品
 const goMyWork = () => {
     router.push({
         path: '/myWork'
     })
 }
-
 // 登录
 let userId = ref('')
 const loginFn = () => {
@@ -226,7 +216,6 @@ const loginFn = () => {
         localStorage.setItem('XXQGSYDS_2026318_userId', res.data.response)
         userId.value = res.data.response
         getProduct()
-        // getRegion()
         getUserInfo()
     })
 }
@@ -256,9 +245,10 @@ let areaInfo = ref({})
 let productList = ref([])
 let totalpage = ref(0)
 let totalNum = ref(0)
-
+let isFiltering = ref(false)  // 标记是否正在筛选
 const getProduct = () => {
     showLoadingToast('加载中...')
+    isFiltering.value = true
     product({
         userId: userId.value,
         pageNum: pageNum.value,
@@ -278,6 +268,11 @@ const getProduct = () => {
         productList.value = productList.value.concat(res.data.response)
         totalpage.value = res.data.totalpage
         totalNum.value = res.data.total
+    }).finally(() => {
+        // 延迟重置，确保DOM更新完成
+        setTimeout(() => {
+            isFiltering.value = false  // 请求结束后恢复触底监听
+        }, 200)
     })
 }
 
@@ -287,10 +282,6 @@ const goRule = () => {
         path: '/ruleView'
     })
 }
-
-
-
-
 
 // 排序列表
 const PXList = ref([
@@ -311,8 +302,6 @@ const PXList = ref([
         id: 3
     }
 ])
-
-
 // 参赛
 const cansai = () => {
     router.push('/group')
@@ -337,8 +326,6 @@ const ViewCertificate = () => {
     } else {
         showToast('作品暂未满足条件')
     }
-
-
 }
 
 // 筛选 
@@ -369,11 +356,8 @@ let showGroup = ref(false)
 let groupIndex = ref(-1)
 let UnitIndex = ref(-1)
 let filterIndex = ref(-1)
-let sortIndex = ref(2)
+let sortIndex = ref(-1)
 // let tabIndexs = ref(0)
-
-
-
 
 // 获取省市数据
 // let parentId = ref(0)
@@ -427,7 +411,7 @@ const groupList = ref([
     }
 ])
 const zhongzhiFn = () => {
-    sortIndex.value = 2
+    sortIndex.value = -1
     provinceInfo.value = ''
     cityInfo.value = ''
     areaInfo.value = ''
@@ -445,14 +429,12 @@ const zhongzhiFn = () => {
 // 筛选
 const filterFn = (item: any, index: number) => {
     filterIndex.value = index
-    // console.log(item.id)
     if (item.id == 0) {
-        sortIndex.value = sortIndex.value == 1 ? 2 : 1
+        (sortIndex.value == -1 || sortIndex.value == 1) ? sortIndex.value = 2 : sortIndex.value = 1
         productList.value = []
         pageNum.value = 1
         getProduct()
-        // showToast(`${sortIndex.value == 1 ? '点赞数升序' : '点赞数降序'}`)
-        console.log(sortIndex.value, 'sortIndex.value')
+
     }
     if (item.id == 1) {
         showRegion.value = true
@@ -520,6 +502,8 @@ const searchFn = () => {
 // isLoading
 let isLoading = ref(false)
 const scrollfun = (e: any) => {
+    if (isFiltering.value) return
+    homeScrollTop.value = e.target.scrollTop;
     const { scrollTop, clientHeight, scrollHeight } = e.target;
     if (scrollTop + clientHeight >= scrollHeight - 1) {
         console.log('上滑加载')
