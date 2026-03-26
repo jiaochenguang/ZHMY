@@ -42,7 +42,7 @@
                         </div>
                     </div>
                     <div class="workNum">
-                        <div class="paixuViewZPNum">共{{ productList.length }}个作品</div>
+                        <div class="paixuViewZPNum">共{{ totalNum }}个作品</div>
                         <div class="workNumChongzhi" @click="zhongzhiFn">重置筛选</div>
                     </div>
                 </div>
@@ -255,6 +255,7 @@ let cityInfo = ref({})
 let areaInfo = ref({})
 let productList = ref([])
 let totalpage = ref(0)
+let totalNum = ref(0)
 
 const getProduct = () => {
     showLoadingToast('加载中...')
@@ -276,6 +277,7 @@ const getProduct = () => {
         isLoading.value = false
         productList.value = productList.value.concat(res.data.response)
         totalpage.value = res.data.totalpage
+        totalNum.value = res.data.total
     })
 }
 

@@ -13,7 +13,6 @@
         </div>
 
         <div class="content">
-
             <!-- 基础信息 -->
             <div class="card">
                 <div class="card-title">基础信息</div>
