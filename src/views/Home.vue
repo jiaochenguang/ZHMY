@@ -180,7 +180,6 @@ let form = ref({
     productType: '',
     productSize: '',
     imageUrl: '',
-    group: '',
 })
 const fieldNames = {
     text: 'text',
@@ -285,7 +284,7 @@ const submitFn = () => {
         { field: 'sex', label: '性别' },
         { field: 'age', label: '年龄' },
         { field: 'phone', label: '联系方式' },
-        { field: 'teacherName', label: '指导教师' },
+        // { field: 'teacherName', label: '指导教师' },
         { field: 'productName', label: '作品名称' },
         { field: 'productGroup', label: '活动组别', type: 'select' },
         { field: 'productType', label: '作品类别', type: 'select' },
