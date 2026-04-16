@@ -3,8 +3,8 @@ import { Icon, showToast, closeToast, showLoadingToast } from 'vant';
 import router from "@/router";
 // const route = useRoute();
 // const router = useRouter();
-const baseURL = "https://act.yqsvip.com/dzp/dyzmttd/";
-// const baseURL = "http://192.168.31.210:50005/dyzmttd/";
+const baseURL = "https://anyapi.elecottech.com/luoyiapi/";
+// const baseURL = "http://192.168.31.210:50021/";
 
 const instance = axios.create({
   timeout: 100000,
@@ -39,7 +39,7 @@ export const get = (url: RequestUrl, params?: any, config: AxiosRequestConfig = 
         if (response.data.code == 500) {
           showToast(response.data.info)
         }
-        if (response.data.code == 0) {
+        if (response.data.code == 200) {
           resolve(response);
         } else {
           reject(response)
@@ -74,7 +74,7 @@ export const post = (url: RequestUrl, data?: any, config: AxiosRequestConfig = {
         if (response.data.code == 500) {
           showToast(response.data.info)
         }
-        if (response.data.code == 0) {
+        if (response.data.code == 200) {
           resolve(response);
         } else {
           reject(response)
@@ -109,8 +109,9 @@ export const request = (url: RequestUrl, data: any, method: string, config?: Axi
         }
         if (response.data.code == 500) {
           showToast(response.data.info)
+          resolve(response);
         }
-        if (response.data.code == 0) {
+        if (response.data.code == 200) {
           resolve(response);
         } else {
           reject(response)
