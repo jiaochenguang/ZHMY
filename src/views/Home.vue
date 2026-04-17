@@ -7,7 +7,6 @@
                 <div class="label">
                     地、市、区县
                 </div>
-
                 <div :class="['select', form.provinceName ? 'select1' : 'select2']" @click="chooseRegion">
                     <span style="display: flex;" v-if="form.provinceName || form.cityName || form.areaName">
                         <span v-if="form.provinceName">{{ form.provinceName }}</span>
@@ -129,7 +128,10 @@
         <van-popup v-model:show="showTC" :closeOnClickOverlay="false" :round="true" position="center"
             :style="{ width: '100%', borderRadius: '32px 32px 0 0', background: 'transparent' }">
             <div class="RegionView1">
-                <img class="TCImage" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/QHSXTC.png" alt="">
+                <div class="RegionView1Content">
+                    <img class="TCImage" src="https://dyanyapi.elecottech.com/h5_static_img/XXQG/QHSXTC1.png" alt="">
+                    <div class="RegionView1Btn" @click="backLD">好的</div>
+                </div>
             </div>
         </van-popup>
         <div class="loading_view_zhuanquan" v-if="is_loading">
@@ -186,6 +188,10 @@ const fieldNames = {
     value: 'value',
     children: 'children',
 };
+
+const backLD = () => {
+    window.location.href = 'https://ugditui.cn/h5/act_transfer?should_full_screen=1&hide_nav_bar=1&hide_status_bar=1&rid=7629303075538237415&magic_source=2653925805_1536181_0_7629303075651483623'
+}
 const radioUnitFn = (index: number) => {
     PopupIndex.value = index
 }
@@ -632,7 +638,29 @@ input {
 
 .TCImage {
     width: 606px;
-    height: 446px;
+    /* height: 446px; */
+}
+
+.RegionView1Btn {
+    width: 310px;
+    height: 88px;
+    background: #FDB20D;
+    border-radius: 50px 50px 50px 50px;
+    text-align: center;
+    line-height: 88px;
+    font-family: PingFang SC, PingFang SC;
+    font-weight: 600;
+    font-size: 32px;
+    color: #FFFFFF;
+    position: absolute;
+    bottom: 60px;
+    left: 50%;
+    transform: translate(-50%, 0);
+}
+
+.RegionView1Content {
+    width: 606px;
+    position: relative;
 }
 
 .RegionView1 {
