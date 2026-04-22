@@ -5,29 +5,58 @@ const routes: Array<any> = [
         name: 'Home',
         component: () => import('../views/Home.vue'),
         meta: {
-            KeepAlive: true
+            KeepAlive: false
+        }
+    },
+    {
+        path: '/selectGrade',
+        name: 'selectGrade',
+        component: () => import('../views/SelectGrade.vue'),
+        meta: {
+            KeepAlive: false
+        }
+    },
+    {
+        path: '/discipline',
+        name: 'discipline',
+        component: () => import('../views/Discipline.vue'),
+        meta: {
+            KeepAlive: false
+        }
+    },
+    {
+        path: '/explanation',
+        name: 'explanation',
+        component: () => import('../views/Explanation.vue'),
+        meta: {
+            KeepAlive: false
+        }
+    },
+    {
+        path: '/questions',
+        name: 'questions',
+        component: () => import('../views/Questions.vue'),
+        meta: {
+            KeepAlive: false
+        }
+    },
+    {
+        path: '/achievement',
+        name: 'achievement',
+        component: () => import('../views/Achievement.vue'),
+        meta: {
+            KeepAlive: false
         }
     }
+
+
+
+
 ]
 
 const router = createRouter({
     history: createWebHashHistory(),
     routes,
-    // 核心修复：返回首页时 完全保留之前的滚动位置
-    // scrollBehavior(to, from, savedPosition) {
-    //     // 浏览器 后退/前进 → 强制恢复历史位置（核心！）
-    //     if (savedPosition) {
-    //         return savedPosition;
-    //     }
-
-    //     // 从【任何缓存页】返回到【另一个缓存页】→ 不滚动
-    //     if (to.meta.KeepAlive && from.meta.KeepAlive) {
-    //         return;
-    //     }
-
-    //     // 其他所有情况 → 回顶部
-    //     return { top: 0 };
-    // }
 })
 
 export default router

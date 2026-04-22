@@ -23,15 +23,15 @@
 import { ref, onMounted } from "vue"
 const is_show = ref(false)
 onMounted(() => {
-  const ua = window.navigator.userAgent.toLowerCase();
-  if (
-    ua.match(/aweme/i) != "aweme" ||
-    ua.match(/aweme_lite/i) == "aweme_lite" ||
-    ua.match(/aweme_hotsoon/i) == "aweme_hotsoon"
-  ) {
-    is_show.value = true;
-    return;
-  }
+  // const ua = window.navigator.userAgent.toLowerCase();
+  // if (
+  //   ua.match(/aweme/i) != "aweme" ||
+  //   ua.match(/aweme_lite/i) == "aweme_lite" ||
+  //   ua.match(/aweme_hotsoon/i) == "aweme_hotsoon"
+  // ) {
+  //   is_show.value = true;
+  //   return;
+  // }
 })
 </script>
 
